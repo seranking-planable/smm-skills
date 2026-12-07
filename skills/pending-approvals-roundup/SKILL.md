@@ -18,7 +18,7 @@ Surface all posts waiting for approval across one or more Planable workspaces, s
 
 1. Identify which workspaces to check
 2. Fetch posts filtered by approval status
-3. Summarize clearly — grouped by workspace/client, with post previews and context
+3. Summarize clearly — grouped by who still has to approve, with post previews and context
 
 ---
 
@@ -32,7 +32,7 @@ Ask (or infer from context):
   - "I requested", "waiting on the client", "what I sent for approval" → `REQUESTED_BY_ME`
   - "stuck", "waiting for sign-off", "approval queue", or any approval question that does not say whose → posts someone was asked to approve
 
-**Stuck queue:** fetch `PARTIAL_APPROVED` and `PENDING_MY_APPROVAL`. From a `NOT_APPROVED` result, keep a post only when it has `pendingApprovers`. `NOT_APPROVED` is every post with `approved: false`, including drafts nobody was asked to approve. Do not call those stuck, and do not report that count as the queue.
+**Stuck queue:** skip a workspace whose `approvalWorkflow` from `get_workspace_details` is "none": nobody can be asked to approve there. In the others, fetch the unpublished `NOT_APPROVED` posts and keep only the posts that have `pendingApprovers`. `NOT_APPROVED` is every post with `approved: false`, including drafts nobody was asked to approve. A post without `pendingApprovers` is not waiting on anyone. Do not call it stuck, do not list it, and do not report the `NOT_APPROVED` count as the queue. `PARTIAL_APPROVED` and `PENDING_MY_APPROVAL` alone miss posts waiting on someone else: in a workspace with a single approval level, a post is either approved or has no approval at all.
 
 **Default when the user does not say whose:** the stuck queue, across every workspace they named. If they named none, ask first.
 
@@ -45,11 +45,16 @@ For each workspace in scope:
 ```
 list_posts(
   workspaceId,
-  approvalStatus: ["PARTIAL_APPROVED", "PENDING_MY_APPROVAL"]
+  approvalStatus: ["NOT_APPROVED"],
+  postStatus: ["NOT_PUBLISHED"],
+  includeText: false,
+  limit: 100
 )
 ```
 
-For "my approval", pass only `PENDING_MY_APPROVAL`. For "what I sent", pass only `REQUESTED_BY_ME`.
+Keep only the posts that have `pendingApprovers`. Most posts this returns are drafts you drop, so `includeText: false` keeps each page small. For the text preview, call `get_post` only for the posts you show.
+
+For "my approval", pass only `approvalStatus: ["PENDING_MY_APPROVAL"]`. For "what I sent", pass only `approvalStatus: ["REQUESTED_BY_ME"]`. These lists are short: leave out `postStatus` and `includeText`, and use `textPreview` from the list.
 
 **Approval status reference:**
 | Status | Meaning |
@@ -59,19 +64,17 @@ For "my approval", pass only `PENDING_MY_APPROVAL`. For "what I sent", pass only
 | `PARTIAL_APPROVED` | Posts with some but not all required approvals |
 | `REQUESTED_BY_ME` | Posts where this user requested approval from others (can include posts approved since) |
 
-For the stuck queue, do not query `NOT_APPROVED` alone. A post with no `pendingApprovers` was never sent for approval.
-
-Results are paginated (25 posts per page by default; pass `limit: 100` to need fewer calls). While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. When `totalCount` is present, it says how many posts match: if there are more than about 50, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
+Results are paginated (25 posts per page by default; pass `limit: 100` to need fewer calls). While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. For the stuck queue, `totalCount` also counts drafts nobody was asked to approve, so count only the posts you kept. If more than about 50 posts are waiting, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
 
 ---
 
 ## Step 3: Organize and present results
 
-**If results exist**, group by who still has to approve (`pendingApprovers`: name, and how long since `requestedAt`). If that person is no longer in the workspace, say so. For each post show:
+**If results exist**, group by who still has to approve, and how long since `requestedAt`. `pendingApprovers` gives each person's `userId`: call `list_workspace_members` once per workspace for their names. A `userId` it does not return belongs to someone who has left the workspace, so say that. For "what I sent" only, a post without `pendingApprovers` was approved since: list it in a separate "No longer waiting" group. For each post show:
 
 - Workspace name
 - Platform/page name
-- Post preview (first 100–150 chars of `textPreview`)
+- Post preview (first 100–150 chars of `textPreview`, or of `plainText` from `get_post`)
 - Scheduled date (if set) — flag posts that are scheduled soon (within 24–48 hours)
 - Current approval status
 - Number of approvals received vs. required (if available)
@@ -102,7 +105,7 @@ After showing results, offer:
 - "Want me to show you the full text of any of these?"
 - "Should I check a specific workspace in more detail?"
 
-- "Want me to approve any of these, or send one back with a comment?" — approve with `approve_post`. To send a waiting post back, add the reason with `create_comment` (`teamOnly: true` keeps it from the client). Do not use `disapprove_post` here: it only revokes an approval a post already has, and on a post that is still waiting it changes nothing.
+- "Want me to approve any of these, or send one back with a comment?" — approve with `approve_post`. To send a waiting post back, add the reason with `create_comment` (`teamOnly: true` keeps it from the client). Do not use `disapprove_post` here: it only revokes an approval a post already has, and on a post that is still waiting it changes nothing. A comment does not change the approval either: the post stays waiting on the same person and shows up in the next roundup. Tell the user that when you add it.
 
 Approve only the posts the user names, after they confirm. This needs an approval workflow in the workspace (`approvalWorkflow` from `get_workspace_details` is not "none") and the user's approve permission. Before approving, mention that approving can auto-schedule the post if the workspace is set up that way, and that a post with a `groupId` (created for several pages at once) is approved together with every post in its group.
 

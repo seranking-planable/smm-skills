@@ -83,16 +83,19 @@ list_posts(
 
 A failure or an incompatible post outside that window is not part of this audit. `NO_DATE_SET` has no scheduled time, so that call stays unwindowed: label the count as all undated drafts in the workspace, not as drafts for this period. Undated posts with incompatible content stay out of the window's error count. If you mention them, say they have no date.
 
-If the workspace has an approval workflow (`approvalWorkflow` from `get_workspace_details` is not "none"), also check for posts needing approval that are scheduled soon:
+If the workspace has an approval workflow (`approvalWorkflow` from `get_workspace_details` is not "none"), also check for posts dated in the window that are still waiting on approval:
 
 ```
 list_posts(
   workspaceId,
-  approvalStatus: ["NOT_APPROVED", "PARTIAL_APPROVED"],
+  approvalStatus: ["NOT_APPROVED"],
+  postStatus: ["NOT_PUBLISHED"],
   scheduledAfter: [start of window],
   scheduledBefore: [end of window]
 )
 ```
+
+Keep only the posts that have `pendingApprovers`: someone was asked to approve them. `NOT_APPROVED` also returns dated drafts nobody was asked to approve, so do not count those. Do not filter on `SCHEDULED` here: when approval is required, a post can be scheduled only after it is approved, so a post waiting on approval is not scheduled yet.
 
 ---
 
@@ -100,7 +103,7 @@ list_posts(
 
 ### Calendar overview
 
-Show scheduled posts grouped by day. For each day:
+Show scheduled posts grouped by day, plus the posts still waiting on approval on the day they are dated. For each day:
 
 - List platform + post preview (first 80 chars)
 - Flag approval status inline (✅ approved / ⏳ pending / ❌ not approved)
@@ -129,14 +132,14 @@ After the calendar view, add a short summary:
 - **Days with no content:** list them
 - **Posts with no date set:** [n] drafts not yet placed on the calendar
 - **Posts with errors:** [n] inside this window — list them with platform and preview, keeping failed-to-publish posts apart from posts with incompatible content. Leave out failures from outside the window.
-- **Posts scheduled but not yet approved:** [n] — flag urgency if within 24–48h
+- **Posts waiting on approval:** [n] dated in this window — flag urgency if within 24–48h
 
 ### Recommendations
 
 2–4 short, specific callouts. Examples:
 
 - "Wednesday has nothing scheduled across any platform — consider moving [post X] there."
-- "2 Instagram posts are going out tomorrow without approval."
+- "2 Instagram posts dated tomorrow are still waiting on the client's approval."
 - "3 LinkedIn drafts have no date — worth placing them before the end of the week."
 
 Keep recommendations specific to what's in the data. Don't generate generic best-practice advice.

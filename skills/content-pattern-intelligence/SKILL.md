@@ -58,7 +58,6 @@ Instagram metrics sync is async and slow. Always follow this sequence to avoid t
 ```
 list_workspaces → find workspaceId
 list_pages(workspaceId) → get pageIds
-get_page_metrics(workspaceId, pageIds, startDate, endDate)
 ```
 
 The analysis uses post-level metrics, so check their freshness: for each page, call `get_post_metrics_summary(workspaceId, [pageId], startDate, endDate)` and read `metricsFetchedAt.latest` (when the post metrics were last fetched). Keep its `totalPosts` for Step 2c.
@@ -66,7 +65,7 @@ The analysis uses post-level metrics, so check their freshness: for each page, c
 - If it is **within the last 3 hours** — data is fresh. Skip the refresh entirely. Proceed to Step 2c.
 - If it is **older than 3 hours** or missing — data is stale. Proceed to Step 2b.
 
-The `posts` field in the `get_page_metrics` response tells you the post count per page for the window. Record it now — use it to plan chunk size in Step 2c so you're not choosing a strategy inside the fetch loop.
+Plan the chunk size in Step 2c from that `totalPosts`: it counts the posts `get_post_metrics` returns.
 
 #### Step 2b: Refresh stale data — with platform-aware patience
 
@@ -85,13 +84,7 @@ Process each page individually — never bundle multiple pages in one call.
 For each page, follow this sequence:
 
 **1. Check post volume**
-Use the `posts` field already captured in Step 2a for this page. If it wasn't available there, call:
-
-```
-get_post_metrics_summary(workspaceId, [pageId], startDate, endDate)
-```
-
-→ read `totalPosts` for the window.
+Use the `totalPosts` kept in Step 2a for this page.
 
 **2. Choose chunk size based on `totalPosts`**
 

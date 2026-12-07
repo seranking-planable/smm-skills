@@ -54,7 +54,7 @@ get_post_metrics_summary(workspaceId, pageIds, startDate, endDate)
 
 For top post highlights, page through `get_post_metrics(workspaceId, pageIds, startDate, endDate)` for the whole period, then rank the posts by engagement and take the top 5. It returns the newest posts first, not the best ones, so `limit: 5` alone would give the 5 newest posts. Check that the number of posts fetched matches `totalPosts` from `get_post_metrics_summary`; if it is lower, fetch page by page or over shorter date ranges, and mention any gap in the notes.
 
-**Note on unsupported platforms:** `get_page_metrics` returns `unsupportedPages` for Google My Business and Threads — note these in the report as "data not available." X is not missing data: `get_page_metrics_summary` leaves it out of its totals (it shows up in `unsupportedPages` there), and its figures cover only the posts published through Planable — say so in the report rather than calling X "data not available".
+**Note on unsupported platforms:** `get_page_metrics` returns `unsupportedPages` for Google My Business and Threads — note these in the report as "data not available." `get_page_metrics_summary` leaves X out of its totals and lists X pages in `unsupportedPages`, so add the X rows from `get_page_metrics` to the headline numbers. Then compute the headline engagement rate again from the combined totals, engagement ÷ impressions × 100: the `engagementRate` of the summary leaves X out. Those X figures cover only the posts published through Planable — say so in the report. An X page still on the older X API version is in `unsupportedPages` of `get_page_metrics` too: call only that page "data not available".
 
 **Analytics add-on:** if a metrics tool rejects because the analytics add-on is not active for the workspace, tell the user plainly and offer Mode B: they can upload a CSV export instead.
 
@@ -209,10 +209,19 @@ Write the full report in chat, with the same sections. Do not cut it to about 15
 [emoji] [Platform]: [X] impressions · [X]% eng rate · [X] posts
 ...
 
-🏆 Top post: "[preview]" — [X] engagements
+🏆 Top posts
+1. [emoji] "[preview]" — [X] engagements
+...up to 5
 
-✅ What worked: [one line]
-⚠️ Watch: [one line]
+✅ What worked
+• [2–3 specific bullets]
+⚠️ What to watch
+• [1–2 specific bullets]
+
+📝 Notes
+• [data gaps, unsupported platforms, X coverage, how fresh the numbers are]
+
+Generated with Planable · [date]
 ```
 
 The chat report includes every section. An HTML file, when this client can save one, repeats that report. It does not replace it.

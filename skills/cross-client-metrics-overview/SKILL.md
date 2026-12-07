@@ -56,7 +56,9 @@ get_post_metrics_summary(
 )
 ```
 
-Store results keyed by workspace name. Handle failures gracefully — if a workspace returns no data, note it rather than stopping the whole report.
+`get_page_metrics_summary` leaves X out of its totals and lists X pages in `unsupportedPages`. When it does, call `get_page_metrics` for those pageIds and add their impressions, engagement and posts to that workspace. Compute the engagement rate of every row the same way: engagement ÷ impressions × 100.
+
+Store results keyed by workspace name. Handle failures gracefully — if a workspace returns no data, note it rather than stopping the whole report. A "Rate limit exceeded" error is not missing data: the analytics tools accept about 3 calls per second per tool. Fetch workspaces one at a time, and retry a rate-limited call after a moment instead of reporting "No data".
 
 ---
 
@@ -78,6 +80,8 @@ Ranked by engagement rate
 
 Include totals row at the bottom: total impressions, total engagement, total posts across all clients.
 
+Mark each row that includes X pages with ¹, and put this line under the table: "¹ X figures cover only the posts published through Planable."
+
 ### Highlights and flags
 
 After the table, add a short section with 3–5 specific callouts:
@@ -90,7 +94,7 @@ After the table, add a short section with 3–5 specific callouts:
 
 **💤 Low activity** — [Client] had fewer than 3 posts scheduled this month. May need a content push.
 
-Keep callouts specific and data-backed. Don't include a callout category if there's no data to support it.
+Keep callouts specific and data-backed. Don't include a callout category if there's no data to support it. Do not give the Low activity or Needs attention callout to a client whose pages are mostly X: posts published on X outside Planable are not counted.
 
 ### Per-client detail (optional)
 
@@ -110,8 +114,8 @@ If the user wants per-client breakdowns, add a short block per workspace after t
 
 ## Edge cases
 
-- **Unsupported platforms**: Google My Business and Threads do not return metrics. `get_page_metrics_summary` also leaves X out of its totals, and X shows up in `unsupportedPages` there. `get_post_metrics_summary` can include X, and those figures cover only the posts published through Planable. Say so in the footnote. Do not rank an X-primary client as low activity or needs attention from the page totals alone.
-- **Large workspace count (15+)**: Warn the user that fetching all workspaces may take a moment. Proceed unless they want to narrow scope.
+- **Unsupported platforms**: Google My Business and Threads do not return metrics. X figures from `get_page_metrics` and `get_post_metrics_summary` cover only the posts published through Planable, and an X page still on the older X API version stays in `unsupportedPages` even there. Mark those rows with the ¹ note under the table, and do not flag a client whose pages are mostly X as low activity or needing attention.
+- **Large workspace count (15+)**: Say how many workspaces there are and that fetching them all takes a while, then confirm before fetching them all, as in Step 1.
 - **Single workspace accidentally**: If only one workspace is found or specified, suggest using the monthly-performance-summary skill instead — it's better suited for single-client reports.
 - **Mixed plan types**: Analytics needs the analytics add-on. If a metrics tool rejects because the add-on is not active for a workspace, keep that workspace in the table as "No data — analytics add-on not active" and carry on with the others.
 - **Comparing incomparable periods**: If workspaces have different amounts of data (e.g., one client was just onboarded), flag this in the notes section.
