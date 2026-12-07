@@ -26,10 +26,15 @@ Surface all posts waiting for approval across one or more Planable workspaces, s
 
 Ask (or infer from context):
 
-- **Which workspaces?** — a specific client, a list, or all workspaces
-- **Whose approvals?** — posts pending the user's own approval (`PENDING_MY_APPROVAL`) or all pending posts (`NOT_APPROVED`, `PARTIAL_APPROVED`)
+- **Which workspaces?** — a specific client, a list, or all workspaces. If the user names none and there is more than one workspace, ask which ones before fetching. Do not pick a subset on your own.
+- **Whose approvals?**
+  - "my approval", "needs my approval", "waiting on me" → `PENDING_MY_APPROVAL`
+  - "I requested", "waiting on the client", "what I sent for approval" → `REQUESTED_BY_ME`
+  - "stuck", "waiting for sign-off", "approval queue", or any approval question that does not say whose → posts someone was asked to approve
 
-**Default behavior if not specified:** fetch `PENDING_MY_APPROVAL` across all workspaces (or the most recently active ones if there are many).
+**Stuck queue:** fetch `PARTIAL_APPROVED` and `PENDING_MY_APPROVAL`. From a `NOT_APPROVED` result, keep a post only when it has `pendingApprovers`. `NOT_APPROVED` is every post with `approved: false`, including drafts nobody was asked to approve. Do not call those stuck, and do not report that count as the queue.
+
+**Default when the user does not say whose:** the stuck queue, across every workspace they named. If they named none, ask first.
 
 ---
 
@@ -40,44 +45,48 @@ For each workspace in scope:
 ```
 list_posts(
   workspaceId,
-  approvalStatus: ["PENDING_MY_APPROVAL"]   // or NOT_APPROVED, PARTIAL_APPROVED
+  approvalStatus: ["PARTIAL_APPROVED", "PENDING_MY_APPROVAL"]
 )
 ```
+
+For "my approval", pass only `PENDING_MY_APPROVAL`. For "what I sent", pass only `REQUESTED_BY_ME`.
 
 **Approval status reference:**
 | Status | Meaning |
 |---|---|
 | `PENDING_MY_APPROVAL` | Posts where this user is a required approver |
-| `NOT_APPROVED` | Posts that are not fully approved yet (partially approved ones included) |
+| `NOT_APPROVED` | Every post that is not fully approved, including drafts nobody was asked to approve |
 | `PARTIAL_APPROVED` | Posts with some but not all required approvals |
 | `REQUESTED_BY_ME` | Posts where this user requested approval from others (can include posts approved since) |
 
-If the user wants a broader view, query `NOT_APPROVED` and `PARTIAL_APPROVED` together.
+For the stuck queue, do not query `NOT_APPROVED` alone. A post with no `pendingApprovers` was never sent for approval.
 
-Results are paginated (25 posts per page by default; pass `limit: 100` to need fewer calls). While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. For the broader view, the first page's `totalCount` says how many posts match: if there are more than about 50, show the count and the most urgent posts, and ask before listing them all.
+Results are paginated (25 posts per page by default; pass `limit: 100` to need fewer calls). While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. When `totalCount` is present, it says how many posts match: if there are more than about 50, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
 
 ---
 
 ## Step 3: Organize and present results
 
-**If results exist**, group by workspace (client). For each post show:
+**If results exist**, group by who still has to approve (`pendingApprovers`: name, and how long since `requestedAt`). If that person is no longer in the workspace, say so. For each post show:
+
+- Workspace name
 - Platform/page name
 - Post preview (first 100–150 chars of `textPreview`)
 - Scheduled date (if set) — flag posts that are scheduled soon (within 24–48 hours)
 - Current approval status
 - Number of approvals received vs. required (if available)
 
-**Sort order within each workspace:** most urgently scheduled first, then by creation date.
+**Sort order within each person:** most urgently scheduled first, then by creation date.
 
 **Format:**
 
 ```
-📋 [Workspace name]
-  • [Platform] — "[Post preview...]"
+⏳ Waiting on [name] since [requestedAt]
+  • [Workspace] · [Platform] — "[Post preview...]"
     Scheduled: [date] ⚠️ (if within 48h)
     Status: [approval status]
 
-  • [Platform] — "[Post preview...]"
+  • [Workspace] · [Platform] — "[Post preview...]"
     No date set
     Status: Partially approved (1/2)
 ```
@@ -89,6 +98,7 @@ Results are paginated (25 posts per page by default; pass `limit: 100` to need f
 ## Step 4: Optional follow-up actions
 
 After showing results, offer:
+
 - "Want me to show you the full text of any of these?"
 - "Should I check a specific workspace in more detail?"
 
@@ -100,6 +110,6 @@ Approve only the posts the user names, after they confirm. This needs an approva
 
 ## Edge cases
 
-- **Many workspaces**: If `list_workspaces` returns more than 10, ask the user to confirm scope before fetching each one. Fetching 20+ workspaces sequentially is slow and may not be what they want.
-- **No workspace specified**: Default to checking the 5 most recently active workspaces unless the user says "all clients."
+- **Many workspaces**: If there are more than 10, tell the user how many and ask them to confirm before fetching each one.
+- **No workspace specified**: Ask which workspaces. If they already said "all" or "all clients", check every workspace. The reply names how many workspaces were checked. Never say "nothing pending" after checking only some of them.
 - **Posts with problems**: posts that failed to publish (`PUBLISHED_WITH_ERRORS`) and posts with incompatible content (`WITH_ERRORS`, such as an Instagram post without media) are likely blocking issues — call them out separately if the user asks for them or they show up.

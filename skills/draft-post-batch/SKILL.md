@@ -68,6 +68,7 @@ Generate all drafts before creating any of them in Planable.
 | YouTube | ~5,000 chars (description) | Informational, include keywords naturally |
 
 **Writing guidelines:**
+
 - Match the client's industry and voice if context is available
 - Vary the hook and format across the batch — don't repeat the same structure
 - No banned words: seamless, streamline, effortlessly, optimize, enhance, all-in-one, unleash, eliminate, etc.
@@ -83,6 +84,7 @@ Show the user all drafts in a clear preview **before** creating them in Planable
 After showing the preview and getting confirmation (or if the user said to go ahead directly):
 
 **Single platform:**
+
 ```
 create_post(
   workspaceId,
@@ -96,6 +98,7 @@ create_post(
 ```
 
 **Multiple platforms with same content:**
+
 ```
 create_grouped_post(
   workspaceId,
@@ -122,6 +125,7 @@ Call `create_post` once per platform with the platform-specific version of the c
 ## Step 5: Confirm and summarize
 
 After all posts are created, report back:
+
 - How many drafts were created
 - Which workspace and page(s) they're in
 - Proposed schedule times (if any)

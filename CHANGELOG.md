@@ -4,6 +4,16 @@ All notable changes to the `planable-smm` plugin are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-07
+
+### Changed
+
+- The six Planable skills now match the copies the Planable MCP connector serves.
+- `pending-approvals-roundup`: a stuck post is one someone was asked to approve (`PARTIAL_APPROVED`, `PENDING_MY_APPROVAL`, or `NOT_APPROVED` with `pendingApprovers`), not every unapproved draft; "what I sent" uses `REQUESTED_BY_ME`; asks which workspaces instead of picking some; groups the roundup by who still has to approve.
+- `content-calendar-audit`: calls `show_calendar` only when that tool is listed; counts failed and incompatible posts only inside the audited window; groups `list_posts` days in the workspace timezone from `get_posting_times`.
+- `monthly-performance-summary`, `content-pattern-intelligence`: the chat report is the deliverable, and an HTML file is optional, written only when the client can save files; the footer reads "Generated with Planable", since the connector also serves these skills in ChatGPT and Cursor.
+- `cross-client-metrics-overview`: says that page totals leave X out and that X post totals cover only posts published through Planable.
+
 ## [1.2.0] - 2026-11-13
 
 ### Changed

@@ -110,7 +110,7 @@ If the user wants per-client breakdowns, add a short block per workspace after t
 
 ## Edge cases
 
-- **Unsupported platforms**: Google My Business and Threads don't return metrics via the connector. Note these per workspace in a "Data not available" footnote.
+- **Unsupported platforms**: Google My Business and Threads do not return metrics. `get_page_metrics_summary` also leaves X out of its totals, and X shows up in `unsupportedPages` there. `get_post_metrics_summary` can include X, and those figures cover only the posts published through Planable. Say so in the footnote. Do not rank an X-primary client as low activity or needs attention from the page totals alone.
 - **Large workspace count (15+)**: Warn the user that fetching all workspaces may take a moment. Proceed unless they want to narrow scope.
 - **Single workspace accidentally**: If only one workspace is found or specified, suggest using the monthly-performance-summary skill instead — it's better suited for single-client reports.
 - **Mixed plan types**: Analytics needs the analytics add-on. If a metrics tool rejects because the add-on is not active for a workspace, keep that workspace in the table as "No data — analytics add-on not active" and carry on with the others.
