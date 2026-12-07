@@ -9,15 +9,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The six Planable skills now match the copies the Planable MCP connector serves.
+- The plugin shows as "Planable" in the slash menu instead of "Planable SMM".
 - `pending-approvals-roundup`: a stuck post is an unpublished `NOT_APPROVED` post with `pendingApprovers`, so posts waiting on a client in a single-level approval workflow show up, and drafts nobody was asked to approve do not; skips workspaces without an approval workflow and reads the queue without post text, fetching text only for the posts it shows; "what I sent" uses `REQUESTED_BY_ME`; asks which workspaces instead of picking some; groups the roundup by who still has to approve, with names from `list_workspace_members`; tells the user that a comment leaves the post waiting.
 - `content-calendar-audit`: calls `show_calendar` only when that tool is listed; counts failed and incompatible posts only inside the audited window; shows the posts dated in the window that are waiting on approval, and leaves out dated drafts nobody was asked to approve; groups `list_posts` days in the workspace timezone from `get_posting_times`.
-- `monthly-performance-summary`, `content-pattern-intelligence`: the chat report is the deliverable, and an HTML file is optional, written only when the client can save files; the footer reads "Generated with Planable", since the connector also serves these skills in ChatGPT and Cursor.
+- `monthly-performance-summary`, `content-pattern-intelligence`: the chat report is the deliverable, and an HTML file is optional, written only when the client can save files.
 - `monthly-performance-summary`: the chat template carries every section, notes included; X pages from `get_page_metrics` join the headline numbers, and the engagement rate is computed again with them.
 - `content-pattern-intelligence`: chunk sizes come from `totalPosts`, the count `get_post_metrics` returns; drops the unused `get_page_metrics` call.
 - `cross-client-metrics-overview`: adds X pages from `get_page_metrics` to each workspace and computes every engagement rate the same way; marks rows with X figures in a note under the table and does not flag a mostly-X client as low activity; retries a rate-limited call instead of reporting "No data"; confirms before fetching more than 15 workspaces.
 - `seo-ai-social-report`: writes the HTML report only when the client can save files, and no longer calls `present_files`.
 - `seo-ai-social-report`, `client-onboarding-proposal`: Pinterest has page metrics; X pages are read with `get_page_metrics`.
 - README: the approvals, monthly report and cross-channel report rows describe what the skills now do.
+
+## [1.2.1] - 2026-11-20
+
+### Changed
+
+- `monthly-performance-summary`, `content-pattern-intelligence`: the report footer reads "Generated with Planable", since the Planable connector now also serves these skills in ChatGPT and Cursor.
 
 ## [1.2.0] - 2026-11-13
 
