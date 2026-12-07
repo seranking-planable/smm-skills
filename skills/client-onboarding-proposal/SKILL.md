@@ -79,6 +79,6 @@ A client-ready proposal containing:
 ## Edge cases & limits
 
 - **Social section needs connected pages.** If the client's pages aren't in the Planable workspace yet, produce the SE Ranking side and clearly mark the social baseline as pending access (frame it as an onboarding step).
-- **Limited page-level analytics:** several platforms don't return page-level analytics via the connector — commonly **Twitter/X, Pinterest, Threads, and Google Business Profile**. They appear under `unsupportedPages`; list them as "data not available" rather than zero, and base totals on the supported channels.
+- **Limited page-level analytics:** **Threads and Google Business Profile** don't return analytics via the connector. They appear under `unsupportedPages`; list them as "data not available" rather than zero, and base totals on the supported channels. Pinterest is supported. `get_page_metrics_summary` leaves X out of its totals and lists X pages in `unsupportedPages`: read them with `get_page_metrics`, and say their figures cover only the posts published through Planable. An X page still on the older X API version stays in `unsupportedPages` there too.
 - **Audit needs crawl budget** from the plan; reuse a recent audit when one exists, and scope `max_pages` for large sites.
 - This skill analyses and proposes; it does not create or publish content (use `seo-gaps-to-social-campaign` or `site-audit-to-social-distribution` once the engagement starts).

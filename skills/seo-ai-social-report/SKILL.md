@@ -3,7 +3,7 @@ name: seo-ai-social-report
 description: >
   Generate one unified performance report that brings together SEO rankings, AI-search visibility
   (SE Ranking) and social engagement (Planable) — delivered as a short text summary in chat plus a
-  self-contained interactive HTML report. Use this skill whenever the user wants a combined cross-channel
+  self-contained interactive HTML report when the client can save files. Use this skill whenever the user wants a combined cross-channel
   report, or says things like "give me a full report across SEO and social", "how did we do this month
   across search and social", "combined SEO + AI + social report for [client]", "build a cross-channel
   dashboard", or "one report that covers rankings, AI visibility and social". Always activate when the
@@ -64,16 +64,16 @@ Use the bundled template at `assets/report-template.html` as the starting point 
 - **Share of voice:** a bar chart of brand vs competitors (omit if no competitors).
 - **Top posts** and **What moved / What to watch** — same callouts as the text summary.
 
-Inline the data as JavaScript arrays in the file (no external data files, no `localStorage`). Save to the outputs folder as `{client}-{period}-cross-channel-report.html`, then share it with `present_files`. Validate the inline script parses (a quick `node --check`-style pass) before presenting.
+Inline the data as JavaScript arrays in the file (no external data files, no `localStorage`). Write it only when this client can save a file on its own: name it `{client}-{period}-cross-channel-report.html` and share it the way this client shares files. Do not call `present_files`. Do not write to `/mnt/user-data`. Validate the inline script parses (a quick `node --check`-style pass) before presenting.
 
 ## Output
 
 1. **Quick conclusions** — short text summary in chat (the numbers + 2–3 callouts).
-2. **Interactive HTML report** — self-contained file, presented via `present_files`, with KPI cards, hoverable trend charts, share-of-voice, and top posts.
+2. **Interactive HTML report**, when this client can save a file — self-contained, with KPI cards, hoverable trend charts, share-of-voice, and top posts.
 
 ## Tips
 
-- Keep the chat summary tight; the HTML is the detailed artefact. Don't duplicate the full report in chat.
+- Keep the chat summary tight when there is an HTML file; it is the detailed artefact. When this client cannot save a file, write every section of the report in chat instead.
 - Label data sources in the report footer (SE Ranking for search/AI, Planable for social) and stamp the generation date and exact date range.
 - Round for readability (48K, 4.2%); never fabricate a trend. If a series has one data point, show the point and skip the trend line.
 - Mark partial periods (e.g. a month-to-date bucket) clearly so a short bar isn't read as a drop.
@@ -81,6 +81,6 @@ Inline the data as JavaScript arrays in the file (no external data files, no `lo
 ## Edge cases & limits
 
 - **No GA4 / no Looker Studio.** This report covers what the two MCPs return — search/AI visibility and social engagement, not cross-channel conversion attribution. State this in the footer.
-- **Limited page-level social analytics:** Twitter/X, Pinterest, Threads and Google Business Profile typically don't return page-level metrics via the connector — they appear in `unsupportedPages`; base totals on supported channels and note the rest as "data not available".
+- **Limited page-level social analytics:** Threads and Google Business Profile don't return metrics — they appear in `unsupportedPages`; base totals on supported channels and note them as "data not available". Pinterest is supported. `get_page_metrics_summary` leaves X out of its totals and lists X pages in `unsupportedPages`: read them with `get_page_metrics`, and say their figures cover only the posts published through Planable. An X page still on the older X API version stays in `unsupportedPages` there too.
 - **Thin periods:** if little was published or rankings barely moved, say so plainly rather than dramatising noise.
 - **No competitors provided:** skip the share-of-voice section instead of leaving an empty chart.

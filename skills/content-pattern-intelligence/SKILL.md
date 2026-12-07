@@ -31,6 +31,7 @@ User has Planable connected and wants to pull live post data.
 User has uploaded a CSV export with post-level data (text, date, platform, metrics).
 
 **How to detect:**
+
 - File uploaded → Mode B
 - Mentions "CSV", "export", "file", "spreadsheet" → Mode B
 - Mentions workspace name, client, or Planable → Mode A
@@ -57,7 +58,6 @@ Instagram metrics sync is async and slow. Always follow this sequence to avoid t
 ```
 list_workspaces → find workspaceId
 list_pages(workspaceId) → get pageIds
-get_page_metrics(workspaceId, pageIds, startDate, endDate)
 ```
 
 The analysis uses post-level metrics, so check their freshness: for each page, call `get_post_metrics_summary(workspaceId, [pageId], startDate, endDate)` and read `metricsFetchedAt.latest` (when the post metrics were last fetched). Keep its `totalPosts` for Step 2c.
@@ -65,13 +65,14 @@ The analysis uses post-level metrics, so check their freshness: for each page, c
 - If it is **within the last 3 hours** — data is fresh. Skip the refresh entirely. Proceed to Step 2c.
 - If it is **older than 3 hours** or missing — data is stale. Proceed to Step 2b.
 
-The `posts` field in the `get_page_metrics` response tells you the post count per page for the window. Record it now — use it to plan chunk size in Step 2c so you're not choosing a strategy inside the fetch loop.
+Plan the chunk size in Step 2c from that `totalPosts`: it counts the posts `get_post_metrics` returns.
 
 #### Step 2b: Refresh stale data — with platform-aware patience
 
 Call `refresh_post_metrics` for the stale pages and the date range (the analysis uses post-level metrics), plus `refresh_page_metrics` if you also need fresh page totals.
 
 Both tools only queue a sync and return right away. Reading again immediately still returns the previous data; new data lands after a few minutes (Instagram is the slowest). Tell the user:
+
 > "Metrics are syncing — this can take a few minutes. I can run the analysis now with the most recent stored data, or check again in a few minutes."
 
 Let the user decide. When checking again, call `get_post_metrics_summary` for the same pages and range and compare `metricsFetchedAt` with the time of the refresh: if it is newer, the sync completed. If it has not changed after a few minutes, the sync did not run: continue with the stored data and say how old it is in the Data notes. Proceed to Step 2c.
@@ -83,24 +84,21 @@ Process each page individually — never bundle multiple pages in one call.
 For each page, follow this sequence:
 
 **1. Check post volume**
-Use the `posts` field already captured in Step 2a for this page. If it wasn't available there, call:
-```
-get_post_metrics_summary(workspaceId, [pageId], startDate, endDate)
-```
-→ read `totalPosts` for the window.
+Use the `totalPosts` kept in Step 2a for this page.
 
 **2. Choose chunk size based on `totalPosts`**
 
-| Posts in window | Strategy |
-|---|---|
-| ≤ 20 | Fetch full window in one call |
-| 21–40 | Two 45-day chunks |
-| 41–80 | ~6 chunks of 2 weeks each |
-| 80+ | 1-week chunks |
+| Posts in window | Strategy                      |
+| --------------- | ----------------------------- |
+| ≤ 20            | Fetch full window in one call |
+| 21–40           | Two 45-day chunks             |
+| 41–80           | ~6 chunks of 2 weeks each     |
+| 80+             | 1-week chunks                 |
 
 **3. Run the chunks for that page in parallel, at most 3 at a time.** The analytics tools accept about 3 calls per second; extra calls are rejected with a "wait and retry" error, which is not a timeout, so retry those instead of skipping the range.
 
 **4. On timeout for any chunk — bisect:**
+
 - Halve the failing window and retry both halves.
 - If a window shrinks below 48 hours and still times out, **stop bisecting**.
   - Skip that range entirely.
@@ -126,6 +124,7 @@ Supported sources: Planable Analytics export, Meta Business Suite, LinkedIn Anal
 ### Step 2: Parse the CSV
 
 Identify:
+
 - **Post text column** — `text`, `caption`, `message`, `content`, or similar
 - **Platform column** — `platform`, `channel`, `network`, `page`
 - **Engagement columns** — likes, comments, shares, reactions, saves, clicks → sum into total engagement if not pre-summed
@@ -158,6 +157,7 @@ If fewer than 10 posts exist for a lens, use all available. Minimum 5 posts per 
 For each ranked list, read the actual post text and look for recurring patterns across the top performers. Analyze along these dimensions:
 
 **Format signals**
+
 - Does the post open with a question?
 - Does it use a numbered list or bullet structure?
 - Is it short (1–3 lines) or long-form?
@@ -167,19 +167,23 @@ For each ranked list, read the actual post text and look for recurring patterns 
 - Does it use emojis? How many and where?
 
 **Hook patterns**
+
 - What's the first line structure? (Question / Statement / Number / "If you..." / "Most [X]..." / Story opener)
 - Is the hook about the audience, the brand, or a problem?
 
 **Topic/theme signals**
+
 - What subject matter appears repeatedly? (behind the scenes, tips, opinions, product, social proof, storytelling, data/stats, trends)
 - Is it educational, entertaining, promotional, or conversational?
 
 **Tone signals**
+
 - Personal/informal vs. professional/polished?
 - Opinionated vs. neutral?
 - Short and punchy vs. detailed?
 
 **Timing / context signals** (if date data is available)
+
 - Do top posts cluster around certain days or times?
 - Do they align with a campaign, trend, or event?
 
@@ -201,7 +205,7 @@ Produce the analysis in this format:
 
 ## 🔍 Content patterns for [Client / Workspace] — [Platform(s)] — [Date range]
 
-*Based on [X] posts analyzed across [date range]*
+_Based on [X] posts analyzed across [date range]_
 
 ---
 
@@ -210,16 +214,19 @@ Produce the analysis in this format:
 Open with this section every time, before any pattern detail. It should be readable in 20 seconds.
 
 **What's working:**
+
 - [One-line summary of the single strongest pattern across all lenses]
 - [Second most consistent finding]
 - [Third if clearly supported by data — skip if not]
 
 **Try these next:**
+
 1. [Most actionable hypothesis — one sentence, specific]
 2. [Second hypothesis]
 3. [Third hypothesis]
 
 **Skip more of:**
+
 - [One-line on the clearest underperforming pattern]
 
 Keep the TL;DR to 8–10 lines max. No examples, no explanations — just the signal. The detail sections below support every point made here.
@@ -228,7 +235,7 @@ Keep the TL;DR to 8–10 lines max. No examples, no explanations — just the si
 
 ### 📣 What drives engagement
 
-*Top posts by total likes, comments, shares, and saves*
+_Top posts by total likes, comments, shares, and saves_
 
 Assign each pattern a descriptive emoji that reflects its nature. Pick the emoji based on what the pattern actually is — don't default to generic ones. Examples: 🙋 for question-openers, 📋 for list formats, 💬 for conversational tone, 📊 for data/stats posts, 🎭 for storytelling, 🔥 for opinionated takes, 🪞 for audience-mirror posts (about the reader, not the brand), 🧵 for thread-style structure, 🎯 for direct CTAs. Choose what fits — these are examples, not a fixed list.
 
@@ -238,13 +245,13 @@ Example: "[First 80 chars of a top post that shows this]..."
 Why it likely works: [One sentence of honest reasoning — don't overclaim]
 ➡️ Try this: [Specific, actionable thing to test in the next post or batch]
 
-*(Repeat for each distinct pattern found — aim for 2–4 patterns per lens, not more)*
+_(Repeat for each distinct pattern found — aim for 2–4 patterns per lens, not more)_
 
 ---
 
 ### 👀 What drives impressions
 
-*Top posts by reach and views*
+_Top posts by reach and views_
 
 Same emoji logic as above — pick one per pattern that reflects what that pattern actually is.
 
@@ -254,13 +261,13 @@ Example: "[Post preview]..."
 Why it likely works: [One sentence]
 ➡️ Try this: [Specific test]
 
-*(2–4 patterns)*
+_(2–4 patterns)_
 
 ---
 
 ### 💡 What drives engagement rate
 
-*Top posts by engagement relative to reach — the best signal for content that genuinely resonates*
+_Top posts by engagement relative to reach — the best signal for content that genuinely resonates_
 
 Same emoji logic — one per pattern, chosen to reflect the pattern's nature.
 
@@ -270,7 +277,7 @@ Example: "[Post preview]..."
 Why it likely works: [One sentence]
 ➡️ Try this: [Specific test]
 
-*(2–4 patterns)*
+_(2–4 patterns)_
 
 ---
 
@@ -296,35 +303,36 @@ Plus flag anything else that affects confidence: small sample size, one platform
 
 ---
 
-### HTML visual report
+### Optional HTML file
 
-After delivering the in-chat text analysis, generate a self-contained HTML file saved to `/mnt/user-data/outputs/[client]-content-patterns-[month].html` and present it with `present_files`.
+The in-chat analysis above is the full deliverable. If this client can save a file on its own, you may also write the same analysis as one self-contained HTML file and share it the way this client shares files. Do not call `present_files`. Do not write to `/mnt/user-data`.
 
-The HTML report is the visual companion to the text output — same structure, same data, but charts replace walls of text. Design it to be shareable with a client or team lead.
+The HTML file is a visual companion to the text output — same structure, same data, but charts replace walls of text. Design it to be shareable with a client or team lead.
 
 **Aesthetic:** Clean, modern, data-forward. Use Planable green `#3BBA7B` as the primary accent. Card layout. Clear hierarchy. Feels like a real agency deliverable, not a generated doc.
 
 **Font:** Load `Plus Jakarta Sans` from Google Fonts for body; `Bricolage Grotesque` for headings.
 
 **Color palette:**
+
 ```css
 :root {
-  --green: #3BBA7B;
-  --green-light: #EAF7F0;
+  --green: #3bba7b;
+  --green-light: #eaf7f0;
   --green-mid: #2a9d63;
-  --amber: #F59E0B;
-  --amber-light: #FEF3C7;
-  --red: #EF4444;
-  --red-light: #FEE2E2;
-  --blue: #3B82F6;
-  --blue-light: #EFF6FF;
-  --purple: #8B5CF6;
-  --purple-light: #F5F3FF;
-  --text: #1A1A2E;
-  --text-muted: #6B7280;
-  --bg: #F8FAFC;
-  --card: #FFFFFF;
-  --border: #E5E7EB;
+  --amber: #f59e0b;
+  --amber-light: #fef3c7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --blue: #3b82f6;
+  --blue-light: #eff6ff;
+  --purple: #8b5cf6;
+  --purple-light: #f5f3ff;
+  --text: #1a1a2e;
+  --text-muted: #6b7280;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e5e7eb;
 }
 ```
 
@@ -333,6 +341,7 @@ The HTML report is the visual companion to the text output — same structure, s
 #### Required sections and charts
 
 **1. Header**
+
 - Client name, date range, "Content Pattern Analysis"
 - Stat strip: total posts analyzed, platforms covered, date range
 
@@ -378,6 +387,7 @@ Two-column layout: left side shows the underperforming pattern with its average 
 **8. 🧪 What to test next**
 
 Three action cards in a row. Each card:
+
 - Hypothesis number + emoji
 - Bold hypothesis name
 - One-sentence description
@@ -396,8 +406,12 @@ Build all charts in pure HTML/CSS — no external JS chart libraries. Use CSS-on
 
 ```css
 @keyframes grow {
-  from { width: 0; }
-  to { width: var(--bar-width); }
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--bar-width);
+  }
 }
 ```
 
