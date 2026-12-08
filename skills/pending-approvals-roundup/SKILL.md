@@ -64,7 +64,7 @@ For "my approval", pass only `approvalStatus: ["PENDING_MY_APPROVAL"]`. For "wha
 | `PARTIAL_APPROVED` | Posts with some but not all required approvals |
 | `REQUESTED_BY_ME` | Posts where this user requested approval from others (can include posts approved since) |
 
-Results are paginated (25 posts per page by default; pass `limit: 100` to need fewer calls). While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. For the stuck queue, `totalCount` also counts drafts nobody was asked to approve, so count only the posts you kept. If more than about 50 posts are waiting, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
+Results are paginated, 25 posts per page by default, and `limit: 100` needs fewer calls. While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. For the stuck queue, `totalCount` also counts drafts nobody was asked to approve, so count only the posts you kept. If more than about 50 posts are waiting, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
 
 ---
 
