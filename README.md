@@ -39,7 +39,7 @@ This repo doubles as a [Claude Code plugin marketplace](https://code.claude.com/
 ### Claude Code (terminal)
 
 ```bash
-/plugin marketplace add Planable/smm-skills
+/plugin marketplace add seranking-planable/smm-skills
 /plugin install planable@planable
 ```
 
@@ -51,7 +51,7 @@ If you use Cowork in Claude Desktop, install via the UI:
 
 1. Open **Customize** in the sidebar.
 2. Click **Personal plugin** → **+ Create plugin**.
-3. Click **Add marketplace** and enter `Planable/smm-skills`.
+3. Click **Add marketplace** and enter `seranking-planable/smm-skills`.
 4. Install `planable` once the marketplace loads.
 
 ### Upgrading from `planable-smm`

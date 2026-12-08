@@ -4,6 +4,13 @@ All notable changes to the `planable` plugin (named `planable-smm` before 2.0.0)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-08
+
+### Changed
+
+- `plugin.json` sets `documentationUrl` (the Planable MCP help article), `supportUrl` and `termsOfServiceUrl` for the Claude directory listing.
+- `homepage`, `repository` and the README install steps point at `seranking-planable/smm-skills`.
+
 ## [2.0.4] - 2026-12-08
 
 ### Changed
