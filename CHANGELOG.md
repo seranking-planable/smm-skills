@@ -4,6 +4,16 @@ All notable changes to the `planable` plugin (named `planable-smm` before 2.0.0)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.6] - 2026-12-08
+
+### Changed
+
+- README: a new "What the tools can do" section says, in plain words, which Planable tools publish, send, delete or change access, and what the ecosystem skills change in SE Ranking.
+- The README and the six ecosystem skills point to the SE Ranking connector in the Claude directory instead of SE Ranking's MCP setup page.
+- README: says how to connect Planable and SE Ranking in Claude Code and in claude.ai or Claude Desktop.
+- The marketplace description no longer calls itself official.
+- `seo-ai-social-report` builds the HTML report from scratch, with Planable green as the accent, instead of from a template file that the plugin does not include.
+
 ## [2.0.5] - 2026-12-08
 
 ### Changed

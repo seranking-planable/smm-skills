@@ -28,7 +28,7 @@ Use SE Ranking's AI Search data to see which prompts and narratives a brand owns
 Before doing anything else, verify both MCPs are reachable:
 
 - **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The SE Ranking connector isn't responding — please reconnect it before we continue. Setup guide: https://seranking.com/api/integrations/mcp/"
+  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 - **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
   > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
 

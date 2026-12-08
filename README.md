@@ -1,6 +1,6 @@
 # Planable MCP Skills
 
-Production-ready Claude Agent Skills for social media managers, paired with the [Planable MCP server](https://mcp.planable.io/mcp) and — for the cross-channel skills — the [SE Ranking MCP server](https://seranking.com/api/integrations/mcp/). Each skill is a packaged instruction set Claude loads automatically when relevant — turning Planable data (companies, pages, posts, approvals, comments, media, analytics) and SE Ranking data (keywords, competitors, audits, AI-search visibility, rank tracking) into finished SMM deliverables: post batches, approval roundups, performance reports, content calendar audits, cross-client overviews, content pattern analysis, and full SEO + AI + social workflows.
+Production-ready Claude Agent Skills for social media managers, paired with the [Planable MCP server](https://mcp.planable.io/mcp) and — for the cross-channel skills — the SE Ranking connector from the Claude directory. Each skill is a packaged instruction set Claude loads automatically when relevant — turning Planable data (companies, pages, posts, approvals, comments, media, analytics) and SE Ranking data (keywords, competitors, audits, AI-search visibility, rank tracking) into finished SMM deliverables: post batches, approval roundups, performance reports, content calendar audits, cross-client overviews, content pattern analysis, and full SEO + AI + social workflows.
 
 These skills follow [Anthropic's Agent Skills spec](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview): each `SKILL.md` has YAML frontmatter that tells Claude when to use it, and the body is loaded only when triggered (progressive disclosure).
 
@@ -19,7 +19,7 @@ These skills follow [Anthropic's Agent Skills spec](https://platform.claude.com/
 
 ### Ecosystem skills (SE Ranking + Planable)
 
-These bridge SE Ranking and Planable — turning search and AI-visibility insight into social content, coordinated rewrites, local visibility, client proposals, and cross-channel reporting. They require **both** MCPs connected.
+These bridge SE Ranking and Planable — turning search and AI-visibility insight into social content, coordinated rewrites, local visibility, client proposals, and cross-channel reporting. They need **both** connectors: Planable, which the plugin includes, and the SE Ranking connector from the Claude directory.
 
 | Skill | What it produces | Primary triggers |
 |---|---|---|
@@ -68,13 +68,47 @@ In Claude Desktop, uninstall `planable-smm` under **Customize**, then install `p
 
 ### Connect Planable
 
-The Planable remote MCP (`https://mcp.planable.io/mcp`) auto-registers when you install the plugin — there's no separate `claude mcp add` step. On your first session, run `/mcp` and sign in via OAuth. No API token to manage.
+The plugin includes the Planable connector (`https://mcp.planable.io/mcp`).
+
+- **Claude Code:** the connector is added with the plugin. On your first session, run `/mcp` and sign in to Planable.
+- **Claude.ai and Claude Desktop:** Planable shows under **Connectors** on the plugin's page. Connect it there and sign in. On Team and Enterprise plans, an Owner adds it for the organization.
+
+Sign-in uses OAuth, so there is no API token to manage.
 
 If you don't have a Planable account yet, [sign up](https://planable.io) — a Team plan (or higher) is required for MCP access.
 
+### Connect SE Ranking (ecosystem skills)
+
+The plugin does not include SE Ranking. The six ecosystem skills use the SE Ranking connector from the Claude directory:
+
+- **Claude.ai and Claude Desktop:** open **Customize**, then **Connectors**, find SE Ranking, connect it and sign in. On Team and Enterprise plans, an Owner adds it for the organization.
+- **Claude Code:** connect it on claude.ai with the Claude account Claude Code is signed in to, then start a new session. Claude Code loads claude.ai connectors only when you sign in with your Claude account, not with an API key.
+
 ### Claude.ai projects (manual)
 
-The plugin format is Claude Code / Desktop only. If you use Claude.ai projects instead, attach the individual `SKILL.md` files (or a zip of the `skills/` folder) to a Project — see [Anthropic's Agent Skills docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview). You'll also need to connect the [Planable MCP server](https://mcp.planable.io/mcp) separately via your Claude.ai integrations.
+If you would rather not install the plugin, attach the individual `SKILL.md` files (or a zip of the `skills/` folder) to a Project — see [Anthropic's Agent Skills docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview). You'll also need to connect the [Planable MCP server](https://mcp.planable.io/mcp) separately via your Claude.ai integrations.
+
+## What the tools can do
+
+Claude acts with your own Planable and SE Ranking accounts and permissions. Besides reading your workspaces, posts, comments, media, analytics and SEO data, the tools can change things, as listed below.
+
+### Planable
+
+The plugin includes the Planable connector, `https://mcp.planable.io/mcp`. Its tools can:
+
+- **Publish:** schedule posts to publish on your social networks, and approve posts. When the workspace auto-schedules approved posts, approving a post schedules it, and rejecting it cancels that schedule. Tools: `create_post`, `create_grouped_post`, `create_posts_from_template`, `update_post`, `approve_post`, `disapprove_post`.
+- **Send:** reply publicly to comments on your social pages, and send direct messages as the page. Add comments on Planable posts, which your team and client reviewers can see and which notify the people mentioned. Creating, approving or rejecting posts notifies workspace members, as it does in the Planable app. Tools: `reply_social_inbox_comment`, `reply_social_inbox_message`, `create_comment`.
+- **Delete:** permanently delete calendar notes, unused media, saved views and campaigns. Deleting a campaign keeps its posts, unless you ask to delete them too: then those posts, and the media used only by that campaign, are deleted for good. Stop tracking a competitor. Tools: `delete_note`, `delete_media`, `delete_custom_view`, `delete_campaign`, `remove_competitor`.
+- **Change access:** create a public link to a saved view, or change who can open it. Anyone with the link can see the view's posts and, if you allow it, comment on them. Tools: `create_custom_view`, `update_custom_view`.
+- **Create and edit:** drafts, labels, notes, campaigns, media, and suggested edits on posts.
+
+No Planable tool makes payments or changes billing, and none invites or removes members, changes roles or connects social pages.
+
+The skills create drafts by default. They schedule posts for publishing only when you ask, and `pending-approvals-roundup` approves only the posts you name, after you confirm. No skill deletes anything in Planable, replies on your social networks, or creates public links.
+
+### SE Ranking
+
+The six ecosystem skills also use the SE Ranking connector from the Claude directory. Depending on the task, they can create an SE Ranking project, add keywords, search engines, competitors and AI-tracking prompts to it, and start site audits and ranking checks. These count against your SE Ranking plan limits. `local-gmb-visibility` can delete the keywords and search engines it added, when you ask it to clean up a test setup. The skills do not send, publish, pay or change access in SE Ranking.
 
 ## How these skills chain
 
@@ -98,7 +132,7 @@ A typical SEO-driven engagement (ecosystem skills):
 
 - **Claude plan**: Pro, Max, or Teams (Skills are not available on free tier).
 - **Planable plan**: MCP access on Team plan or higher. Analytics add-on required for the analytics columns in `cross-client-metrics-overview` and the Planable mode of `monthly-performance-summary` / `content-pattern-intelligence`.
-- **SE Ranking plan** (ecosystem skills only): MCP access on a plan that includes the Data API. Projects are required for ranking-loss detection, ongoing AI Result Tracker, and city-level rank tracking; one-off audits and AI Search snapshots work without a project. See the [SE Ranking MCP setup guide](https://seranking.com/api/integrations/mcp/).
+- **SE Ranking plan** (ecosystem skills only): MCP access on a plan that includes the Data API. Projects are required for ranking-loss detection, ongoing AI Result Tracker, and city-level rank tracking; one-off audits and AI Search snapshots work without a project. To connect it, see [Connect SE Ranking](#connect-se-ranking-ecosystem-skills).
 - **Permissions**: Skills inherit the connected user's Planable and SE Ranking permissions.
 - **Drafts by default**: `draft-post-batch` and the ecosystem campaign skills create drafts. `draft-post-batch` schedules posts for publishing only when you explicitly ask it to; otherwise nothing publishes without explicit user action in Planable.
 

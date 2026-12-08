@@ -25,7 +25,7 @@ Most reporting forces clients to read three tools separately. This produces one 
 Before doing anything else, verify both MCPs are reachable:
 
 - **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The SE Ranking connector isn't responding — please reconnect it before we continue. Setup guide: https://seranking.com/api/integrations/mcp/"
+  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 - **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
   > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
 
@@ -57,7 +57,7 @@ Confirm domain, Planable workspace, period, and competitors. Resolve the period 
 A ~10–15 line plain-text summary: the headline move in each of the three areas (SEO, AI search, social), then 2–3 specific callouts ("what moved", "what to watch"). This is the part most people actually read — make it sharp and number-led, no filler.
 
 ### 6. Build the interactive HTML report
-Use the bundled template at `assets/report-template.html` as the starting point — it has the Planable colour palette, the card/section layout, and Chart.js (CDN) wired up, including a **dual-axis** trend chart. Populate it with the **real data** you pulled:
+Build one self-contained HTML file: a light background with Planable green `#3BBA7B` as the primary accent, a card-based layout, and Chart.js loaded from its CDN for the charts, including a **dual-axis** trend chart. Populate it with the **real data** you pulled:
 
 - **KPI cards:** organic traffic, AI presence / share of voice, social impressions, engagement rate, posts — each with a real period-over-period change where you have one (leave the delta blank otherwise; never invent it).
 - **Trend charts (interactive):** ranking/organic trend, AI presence trend, social impressions & engagement. **When two series have very different scales** (e.g. organic traffic in the thousands vs AI opportunity traffic in the hundreds, or impressions vs engagement), plot them on a **dual axis** or in separate charts — don't squash them onto one axis or the smaller line flatlines.
