@@ -8,13 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- `plugin.json` sets `icon` and `privacyPolicyUrl` again, and `icon.png` is back: the Claude directory warns when either is missing, and it takes the listing icon only once, when the plugin is first saved or submitted. `supportUrl` and `termsOfServiceUrl` stay out.
+- `plugin.json` sets `icon` and `privacyPolicyUrl` again, and the icon file is back: the Claude directory warns when either is missing, and it takes the listing icon only once, when the plugin is first saved or submitted. `supportUrl` and `termsOfServiceUrl` stay out.
 
 ## [2.0.2] - 2026-12-08
 
 ### Removed
 
-- The directory listing fields in `plugin.json` (`icon`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`) and the unused `icon.png`.
+- The directory listing fields in `plugin.json` (`icon`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`) and the unused icon file.
 
 ## [2.0.1] - 2026-12-08
 
