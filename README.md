@@ -34,16 +34,16 @@ Two skills work without a Planable account by accepting a CSV export from any an
 
 ## Install
 
-This repo doubles as a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugin-marketplaces). Installing the `planable-smm` plugin registers all six skills and auto-configures the Planable remote MCP server in one step.
+This repo doubles as a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugin-marketplaces). Installing the `planable` plugin registers all twelve skills and auto-configures the Planable remote MCP server in one step.
 
 ### Claude Code (terminal)
 
 ```bash
 /plugin marketplace add Planable/smm-skills
-/plugin install planable-smm@planable
+/plugin install planable@planable
 ```
 
-Skills appear under the `planable-smm` namespace — e.g. `/planable-smm:draft-post-batch`. Or just describe what you want (*"draft 5 LinkedIn posts for Acme"*, *"what's pending approval"*) and Claude picks the right skill automatically based on its frontmatter. Update later with `/plugin marketplace update planable`.
+Skills appear under the `planable` namespace — e.g. `/planable:draft-post-batch`. Or just describe what you want (*"draft 5 LinkedIn posts for Acme"*, *"what's pending approval"*) and Claude picks the right skill automatically based on its frontmatter. Update later with `/plugin marketplace update planable`.
 
 ### Claude Desktop
 
@@ -52,7 +52,19 @@ If you use Cowork in Claude Desktop, install via the UI:
 1. Open **Customize** in the sidebar.
 2. Click **Personal plugin** → **+ Create plugin**.
 3. Click **Add marketplace** and enter `Planable/smm-skills`.
-4. Install `planable-smm` once the marketplace loads.
+4. Install `planable` once the marketplace loads.
+
+### Upgrading from `planable-smm`
+
+Before 2.0.0 the plugin was named `planable-smm`. If you installed it, switch to `planable` so the skills are not listed twice:
+
+```bash
+/plugin marketplace update planable
+/plugin uninstall planable-smm@planable
+/plugin install planable@planable
+```
+
+In Claude Desktop, uninstall `planable-smm` under **Customize**, then install `planable`.
 
 ### Connect Planable
 
