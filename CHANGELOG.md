@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The README and the six ecosystem skills point to the SE Ranking connector in the Claude directory instead of SE Ranking's MCP setup page.
 - README: says how to connect Planable and SE Ranking in Claude Code and in claude.ai or Claude Desktop.
 - The marketplace description no longer calls itself official.
+- `seo-ai-social-report` builds the HTML report from scratch, with Planable green as the accent, instead of from a template file that the plugin does not include.
 
 ## [2.0.5] - 2026-12-08
 
