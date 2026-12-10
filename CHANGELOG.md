@@ -4,6 +4,12 @@ All notable changes to the `planable` plugin (named `planable-smm` before 2.0.0)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.7] - 2026-12-10
+
+### Removed
+
+- The icon. The Claude directory's automatic check refused 2.0.6 because the icon shows the Planable logo, so this version is submitted without one while Anthropic reviews that finding.
+
 ## [2.0.6] - 2026-12-08
 
 ### Changed
