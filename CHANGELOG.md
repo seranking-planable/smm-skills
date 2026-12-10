@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.7] - 2026-12-10
 
-### Removed
+### Changed
 
-- The icon. The Claude directory's automatic check refused 2.0.6 because the icon shows the Planable logo, so this version is submitted without one while Anthropic reviews that finding.
+- The icon is a plain calendar picture instead of the Planable logo. The Claude directory's automatic check refused 2.0.6 because its icon showed the Planable logo.
 
 ## [2.0.6] - 2026-12-08
 

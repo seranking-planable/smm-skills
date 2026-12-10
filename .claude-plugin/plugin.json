@@ -23,6 +23,7 @@
     "reporting",
     "marketing"
   ],
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://planable.io/privacy",
   "documentationUrl": "https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools",
   "supportUrl": "https://help.planable.io",
