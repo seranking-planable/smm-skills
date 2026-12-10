@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- The icon is a plain calendar picture instead of the Planable logo. The Claude directory's automatic check refused 2.0.6 because its icon showed the Planable logo.
+- The icon is a plain content calendar picture instead of the Planable logo. The Claude directory's automatic check refused 2.0.6 because its icon showed the Planable logo.
 
 ## [2.0.6] - 2026-12-08
 
