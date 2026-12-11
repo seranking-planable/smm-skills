@@ -40,6 +40,8 @@ User has uploaded a CSV export with post-level data (text, date, platform, metri
 
 ## Mode A: Planable connector
 
+If no Planable tools are available, or the first Planable call returns a sign-in error, stop and tell the user: "Planable isn't connected. Connect the Planable connector from the Claude directory, or reconnect it, then try again. In Claude Code, connect it on claude.ai, then start a new session." You can also offer Mode B with a CSV export.
+
 ### Step 1: Gather inputs
 
 - **Workspace / client** — which workspace to analyze
@@ -429,6 +431,7 @@ Set `--bar-width` as an inline style per bar based on the actual data values.
 #### HTML technical requirements
 
 - Single self-contained `.html` file that loads nothing from the internet — no external fonts, stylesheets, scripts or images
+- HTML-escape every post text, name and CSV value you put in the page, so none of it can load anything.
 - All chart data hardcoded from the actual analysis — no JS data fetching
 - `@media print` block: hides nothing, keeps colors (use `-webkit-print-color-adjust: exact`)
 - No JavaScript required — pure HTML/CSS

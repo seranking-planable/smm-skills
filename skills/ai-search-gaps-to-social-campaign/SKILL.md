@@ -24,12 +24,10 @@ Use SE Ranking's AI Search data to see which prompts and narratives a brand owns
 
 ## Connector health check
 
-Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Then check that Planable responds with `list_workspaces`.
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Also check that Planable responds with `list_workspaces`. Run both checks before you stop, so the user can fix both connectors at once.
 
-- **SE Ranking:** if `DATA_getSubscription` fails or returns a sign-in error, stop and tell the user:
-  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** if `list_workspaces` fails or returns a sign-in error, stop and tell the user:
-  > "The Planable connector isn't responding. Please connect the Planable connector from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
+If either call fails, returns a sign-in error, or its tool isn't available, stop and tell the user, in one message, every connector that isn't responding:
+  > "The [SE Ranking / Planable] connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
 Continue to the process steps below once both calls succeed.
 

@@ -43,7 +43,7 @@ This repo doubles as a [Claude Code plugin marketplace](https://code.claude.com/
 /plugin install planable@planable
 ```
 
-Skills appear under the `planable` namespace — e.g. `/planable:draft-post-batch`. Or just describe what you want (*"draft 5 LinkedIn posts for Acme"*, *"what's pending approval"*) and Claude picks the right skill automatically based on its frontmatter. Update later with `/plugin marketplace update planable`.
+Skills appear under the `planable` namespace — e.g. `/planable:draft-post-batch`. Or just describe what you want (*"draft 5 LinkedIn posts for Acme"*, *"what's pending approval"*) and Claude picks the right skill automatically based on its frontmatter. Update later with `/plugin marketplace update planable`. From 2.0.8 the plugin no longer connects Planable by itself: after updating, connect the Planable connector from the Claude directory (see [Connect Planable](#connect-planable)).
 
 ### Claude Desktop
 
@@ -64,14 +64,14 @@ Before 2.0.0 the plugin was named `planable-smm`. If you installed it, switch to
 /plugin install planable@planable
 ```
 
-In Claude Desktop, uninstall `planable-smm` under **Customize**, then install `planable`.
+In Claude Desktop, uninstall `planable-smm` under **Customize**, then install `planable`. Then connect the Planable connector from the Claude directory (see [Connect Planable](#connect-planable)).
 
 ### Connect Planable
 
 The skills use the Planable connector from the Claude directory:
 
 - **Claude.ai and Claude Desktop:** open **Customize**, then **Connectors**, find Planable, connect it and sign in to Planable. On Team and Enterprise plans, an Owner adds it for the organization.
-- **Claude Code:** connect it on claude.ai with the Claude account Claude Code is signed in to, then start a new session. Claude Code loads claude.ai connectors only when it is signed in with that Claude account.
+- **Claude Code:** connect it on claude.ai with the Claude account Claude Code is signed in to, then start a new session. Claude Code loads claude.ai connectors only when it is signed in with that Claude account. Signed in with an API key, Amazon Bedrock or Google Vertex AI, it has no Planable tools, so these skills can't reach Planable.
 
 If you don't have a Planable account yet, [sign up](https://planable.io) — the Planable connector needs a Team plan or higher.
 
@@ -98,7 +98,7 @@ The Planable connector's tools can:
 - **Send:** reply publicly to comments on your social pages, and send direct messages as the page. Add comments on Planable posts, which your team and client reviewers can see and which notify the people mentioned. Creating, approving or rejecting posts notifies workspace members, as it does in the Planable app. Tools: `reply_social_inbox_comment`, `reply_social_inbox_message`, `create_comment`.
 - **Delete:** permanently delete calendar notes, unused media, saved views and campaigns. Deleting a campaign keeps its posts, unless you ask to delete them too: then those posts, and the media used only by that campaign, are deleted for good. Stop tracking a competitor. Tools: `delete_note`, `delete_media`, `delete_custom_view`, `delete_campaign`, `remove_competitor`.
 - **Change access:** create a public link to a saved view, or change who can open it. Anyone with the link can see the view's posts and, if you allow it, comment on them. Tools: `create_custom_view`, `update_custom_view`.
-- **Create and edit:** drafts, labels, notes, campaigns, media, and suggested edits on posts.
+- **Create and edit:** drafts, labels, notes, campaigns, media, and suggested edits on posts. Track a competitor (`add_competitor`) and refresh post and page metrics from the social networks (`refresh_post_metrics`, `refresh_page_metrics`).
 
 No Planable tool makes payments or changes billing, and none invites or removes members, changes roles or connects social pages.
 
@@ -106,7 +106,7 @@ The skills create drafts by default. They schedule posts for publishing only whe
 
 ### SE Ranking
 
-The six ecosystem skills also use the SE Ranking connector from the Claude directory. Depending on the task, they can create an SE Ranking project, add keywords, search engines, competitors and AI-tracking prompts to it, and start site audits and ranking checks. These, and the SE Ranking data lookups for keyword, competitor, search result and AI search data, can count against your SE Ranking plan's credits and limits. `local-gmb-visibility` can delete the keywords and search engines it added, when you ask it to clean up a test setup. The skills do not send, publish, pay or change access in SE Ranking.
+The six ecosystem skills also use the SE Ranking connector from the Claude directory. Depending on the task, they can create an SE Ranking project, add keywords, search engines, competitors and AI-tracking prompts to it, and start site audits and ranking checks. These, and the SE Ranking data lookups for keyword, competitor, search result and AI search data, can count against your SE Ranking plan's credits and limits. SE Ranking then runs the AI-tracking prompts on the AI search engines it tracks. `local-gmb-visibility` can delete the keywords and search engines it added, when you ask it to clean up a test setup. The skills do not send, publish, pay or change access in SE Ranking.
 
 ### Your files and the reports
 

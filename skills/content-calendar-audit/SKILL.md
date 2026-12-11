@@ -22,6 +22,10 @@ Review a Planable workspace's content schedule for a given period — what's rea
 
 ---
 
+## If Planable isn't connected
+
+If no Planable tools are available, or the first Planable call returns a sign-in error, stop and tell the user: "Planable isn't connected. Connect the Planable connector from the Claude directory, or reconnect it, then try again. In Claude Code, connect it on claude.ai, then start a new session."
+
 ## Step 1: Gather inputs
 
 - **Workspace / client name** — which workspace to audit

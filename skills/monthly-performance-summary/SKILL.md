@@ -37,6 +37,8 @@ The user has uploaded (or will upload) a CSV export from Planable or any social 
 
 ## Mode A: Planable connector
 
+If no Planable tools are available, or the first Planable call returns a sign-in error, stop and tell the user: "Planable isn't connected. Connect the Planable connector from the Claude directory, or reconnect it, then try again. In Claude Code, connect it on claude.ai, then start a new session." You can also offer Mode B with a CSV export.
+
 ### Step 1: Gather inputs
 
 - **Workspace / client name** — which workspace to report on
@@ -168,6 +170,7 @@ Small, muted section at the bottom. Flag data gaps, unsupported platforms, repor
 ### HTML/CSS requirements
 
 - Single self-contained `.html` file that loads nothing from the internet — no external fonts, stylesheets, scripts or images
+- HTML-escape every post text, name and CSV value you put in the page, so none of it can load anything.
 - Use a system font stack for body and headings: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`. Give headings their character with weight (700–800), size and tight letter-spacing
 - CSS variables for all colors — define at `:root`
 - Responsive: works at 900px+ desktop width; cards wrap gracefully on smaller screens

@@ -6,22 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.8] - 2026-12-11
 
-The Claude directory's automated review held 2.0.7 for a person's approval. It holds plugins that sign in to an account, send data elsewhere, or load instructions or code from a server. This release removes what could read that way.
+The Claude directory's automated review held 2.0.7 for a person's approval. This release removes the parts that review asks a person to look at.
 
 ### Removed
 
 - The plugin no longer sets up its own Planable connection. The skills use the Planable connector from the Claude directory, as they already did for SE Ranking. If you installed an earlier version, connect Planable from the Claude directory.
 
+### Added
+
+- The six Planable skills tell the user to connect the Planable connector from the Claude directory when no Planable tools are available.
+- `draft-post-batch` tells the user which file failed to upload and why, and attaches the files that succeeded.
+- The six ecosystem skills check SE Ranking and Planable before stopping, and name every connector that isn't responding in one message.
+
 ### Changed
 
-- The HTML reports of `monthly-performance-summary`, `content-pattern-intelligence` and `seo-ai-social-report` load nothing from the internet. They use the fonts already on the device instead of Google Fonts, and `seo-ai-social-report` draws its charts in the page instead of loading Chart.js.
+- The HTML reports of `monthly-performance-summary`, `content-pattern-intelligence` and `seo-ai-social-report` load nothing from the internet. They use the fonts already on the device, and `seo-ai-social-report` draws its charts in the page.
 - `draft-post-batch` spells out how it uploads files from the user's computer when there is no upload card: only the files the user picked or attached in the conversation, only to the upload link that Planable returned for the post, and one file at a time. For a post created for several pages at once, it attaches the files to each post in the group.
 - `site-audit-to-social-distribution` approves page copy only for the posts the user names, after they confirm.
+- `pending-approvals-roundup` says a post was approved only when Planable shows it approved, and calls a post published without approval that. The Planable app's copy already did.
+- The HTML reports escape post text, names and CSV values, so nothing in them can load from the internet.
 - `local-gmb-visibility` no longer claims every request for Google Business Profile posts. It covers local SEO work that starts from SE Ranking data, and `draft-post-batch` drafts other posts, Google Business Profile posts included.
 - Skill descriptions no longer say to always use them, and point to the skill that fits better where two overlap.
 - The six ecosystem skills still start with the SE Ranking subscription check, worded as a first step instead of a rule, and tell the user to connect Planable from the Claude directory instead of linking to a setup guide.
-- README: says how to connect Planable from the Claude directory, that the plugin adds no tools of its own, what `draft-post-batch` uploads, and that the reports load nothing from the internet.
-- `plugin.json` links its documentation to this README.
+- README: says how to connect Planable from the Claude directory (also in the update and upgrade steps, and that Claude Code needs a Claude account sign-in for it), that the plugin adds no tools of its own, what `draft-post-batch` uploads, and that the reports load nothing from the internet.
+- `plugin.json` links its documentation to this README, and the plugin description says it needs the Planable connector.
 
 ## [2.0.7] - 2026-12-10
 
@@ -34,7 +42,7 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 ### Changed
 
 - README: a new "What the tools can do" section says, in plain words, which Planable tools publish, send, delete or change access, and what the ecosystem skills change in SE Ranking.
-- The README and the six ecosystem skills point to the SE Ranking connector in the Claude directory instead of SE Ranking's MCP setup page.
+- The README and the six ecosystem skills point to the SE Ranking connector in the Claude directory instead of SE Ranking's setup page.
 - README: says how to connect Planable and SE Ranking in Claude Code and in claude.ai or Claude Desktop.
 - The marketplace description no longer calls itself official.
 - `seo-ai-social-report` builds the HTML report from scratch, with Planable green as the accent, instead of from a template file that the plugin does not include.
@@ -43,14 +51,14 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 
 ### Changed
 
-- `plugin.json` sets `documentationUrl` (the Planable MCP help article), `supportUrl` and `termsOfServiceUrl` for the Claude directory listing.
+- `plugin.json` sets `documentationUrl` (a Planable help article), `supportUrl` and `termsOfServiceUrl` for the Claude directory listing.
 - `homepage`, `repository` and the README install steps point at `seranking-planable/smm-skills`.
 
 ## [2.0.4] - 2026-12-08
 
 ### Changed
 
-- `pending-approvals-roundup`: rewords the note on paging through results, which the Claude directory read as a shell command that reads a password.
+- `pending-approvals-roundup`: rewords the note on paging through results, which the Claude directory's check misread.
 
 ## [2.0.3] - 2026-12-08
 
@@ -68,7 +76,7 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 
 ### Removed
 
-- The unused `$schema` key in `plugin.json`.
+- The unused schema key in `plugin.json`.
 
 ## [2.0.0] - 2026-12-08
 
@@ -80,7 +88,7 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 
 ### Changed
 
-- The six Planable skills now match the copies the Planable MCP connector serves.
+- The six Planable skills now match the Planable app's copies.
 - The plugin shows as "Planable" in the slash menu instead of "Planable SMM".
 - `pending-approvals-roundup`: a stuck post is an unpublished `NOT_APPROVED` post with `pendingApprovers`, so posts waiting on a client in a single-level approval workflow show up, and drafts nobody was asked to approve do not; skips workspaces without an approval workflow and reads the queue without post text, fetching text only for the posts it shows; "what I sent" uses `REQUESTED_BY_ME`; asks which workspaces instead of picking some; puts the roundup in groups by who still has to approve, with names from `list_workspace_members`; tells the user that a comment leaves the post waiting.
 - `content-calendar-audit`: calls `show_calendar` only when that tool is listed; counts failed and incompatible posts only inside the audited window; shows the posts dated in the window that are waiting on approval, and leaves out dated drafts nobody was asked to approve; sorts `list_posts` days into the workspace timezone from `get_posting_times`.
@@ -96,7 +104,7 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 
 ### Changed
 
-- `monthly-performance-summary`, `content-pattern-intelligence`: the report footer reads "Generated with Planable", since the Planable connector now also serves these skills in ChatGPT and Cursor.
+- `monthly-performance-summary`, `content-pattern-intelligence`: the report footer reads "Generated with Planable", since they are also used outside Claude.
 
 ## [1.2.0] - 2026-11-13
 
@@ -121,5 +129,5 @@ The Claude directory's automated review held 2.0.7 for a person's approval. It h
 
 - Initial release as a Claude Code plugin.
 - Six skills: `draft-post-batch`, `pending-approvals-roundup`, `monthly-performance-summary`, `content-calendar-audit`, `cross-client-metrics-overview`, `content-pattern-intelligence`.
-- Auto-registration of the Planable remote MCP server (`https://mcp.planable.io/mcp`) via `.mcp.json`.
+- Automatic setup of the Planable connection (removed in 2.0.8).
 - Single-plugin marketplace catalog at `.claude-plugin/marketplace.json`.

@@ -23,12 +23,10 @@ Most reporting forces clients to read three tools separately. This produces one 
 
 ## Connector health check
 
-Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Then check that Planable responds with `list_workspaces`.
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Also check that Planable responds with `list_workspaces`. Run both checks before you stop, so the user can fix both connectors at once.
 
-- **SE Ranking:** if `DATA_getSubscription` fails or returns a sign-in error, stop and tell the user:
-  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** if `list_workspaces` fails or returns a sign-in error, stop and tell the user:
-  > "The Planable connector isn't responding. Please connect the Planable connector from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
+If either call fails, returns a sign-in error, or its tool isn't available, stop and tell the user, in one message, every connector that isn't responding:
+  > "The [SE Ranking / Planable] connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
 Continue to the process steps below once both calls succeed.
 
@@ -58,7 +56,7 @@ Confirm domain, Planable workspace, period, and competitors. Resolve the period 
 A ~10–15 line plain-text summary: the headline move in each of the three areas (SEO, AI search, social), then 2–3 specific callouts ("what moved", "what to watch"). This is the part most people actually read — make it sharp and number-led, no filler.
 
 ### 6. Build the interactive HTML report
-Build one self-contained HTML file that loads nothing from the internet: a light background with Planable green `#3BBA7B` as the primary accent, a card-based layout, and a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`). Draw every chart yourself from the data you pulled, as inline SVG, including a **dual-axis** trend chart. Use no chart library and no external scripts, fonts, stylesheets or images. Populate it with the **real data** you pulled:
+Build one self-contained HTML file that loads nothing from the internet: a light background with Planable green `#3BBA7B` as the primary accent, a card-based layout, and a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`). Draw every chart yourself from the data you pulled, as inline SVG, including a **dual-axis** trend chart. Use no chart library and no external scripts, fonts, stylesheets or images. HTML-escape every post text, name and CSV value you put in the page, so none of it can load anything. Populate it with the **real data** you pulled:
 
 - **KPI cards:** organic traffic, AI presence / share of voice, social impressions, engagement rate, posts — each with a real period-over-period change where you have one. Leave the delta blank otherwise, and never invent it.
 - **Trend charts (interactive):** ranking/organic trend, AI presence trend, social impressions & engagement. **When two series have very different scales** (e.g. organic traffic in the thousands vs AI opportunity traffic in the hundreds, or impressions vs engagement), plot them on a **dual axis** or in separate charts — don't squash them onto one axis or the smaller line flatlines.
