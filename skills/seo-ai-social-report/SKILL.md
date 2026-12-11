@@ -54,13 +54,13 @@ Confirm domain, Planable workspace, period, and competitors. Resolve the period 
 - `list_posts(...)` — posts published in the period (volume/cadence).
 - For a monthly social trend, call `get_page_metrics_summary` once per month bucket.
 
-### 5. Write the quick conclusions (chat)
+### 5. Write the quick conclusions in chat
 A ~10–15 line plain-text summary: the headline move in each of the three areas (SEO, AI search, social), then 2–3 specific callouts ("what moved", "what to watch"). This is the part most people actually read — make it sharp and number-led, no filler.
 
 ### 6. Build the interactive HTML report
 Build one self-contained HTML file that loads nothing from the internet: a light background with Planable green `#3BBA7B` as the primary accent, a card-based layout, and a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`). Draw every chart yourself from the data you pulled, as inline SVG, including a **dual-axis** trend chart. Use no chart library and no external scripts, fonts, stylesheets or images. Populate it with the **real data** you pulled:
 
-- **KPI cards:** organic traffic, AI presence / share of voice, social impressions, engagement rate, posts — each with a real period-over-period change where you have one (leave the delta blank otherwise; never invent it).
+- **KPI cards:** organic traffic, AI presence / share of voice, social impressions, engagement rate, posts — each with a real period-over-period change where you have one. Leave the delta blank otherwise, and never invent it.
 - **Trend charts (interactive):** ranking/organic trend, AI presence trend, social impressions & engagement. **When two series have very different scales** (e.g. organic traffic in the thousands vs AI opportunity traffic in the hundreds, or impressions vs engagement), plot them on a **dual axis** or in separate charts — don't squash them onto one axis or the smaller line flatlines.
 - **Share of voice:** a bar chart of brand vs competitors (omit if no competitors).
 - **Top posts** and **What moved / What to watch** — same callouts as the text summary.

@@ -33,7 +33,7 @@ Before writing anything, confirm:
 - **Tone or angle** — optional; if not provided, use the platform's natural register
 - **Proposed schedule** — optional; if provided, space posts evenly across the range. If the user wants dates but gives no range, call `get_posting_times` for the pages and use its suggested slots
 - **Labels** — optional; ask only if the user mentions them
-- **Team-only / internal note** — optional; leave it out to use the workspace's default (some workspaces keep new posts hidden from clients by default), and set it only if the user asks
+- **Team-only / internal note** — optional. Leave it out to use the workspace's default (some workspaces keep new posts hidden from clients by default), and set it only if the user asks
 
 If the workspace name is ambiguous or not provided, call `list_workspaces` and show the options. Do not guess.
 

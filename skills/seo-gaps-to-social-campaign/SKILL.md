@@ -13,7 +13,7 @@ description: >
 
 # SEO gaps → social campaign
 
-Connect SE Ranking (where the demand and the gaps live) to Planable (where content gets made, approved, and published). The goal is a focused social campaign whose every post is grounded in real search demand — not a generic brainstorm.
+Connect SE Ranking, where the demand and the gaps live, to Planable, where content gets made, approved, and published. The goal is a focused social campaign whose every post is grounded in real search demand — not a generic brainstorm.
 
 ## Prerequisites
 
