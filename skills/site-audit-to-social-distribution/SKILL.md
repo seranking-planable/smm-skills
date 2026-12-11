@@ -3,12 +3,11 @@ name: site-audit-to-social-distribution
 description: >
   Find weak pages, technical issues, and content gaps in SE Ranking, then coordinate the fix end-to-end
   in Planable — drafting the rewritten page copy in a Universal content page for feedback and approval,
-  and scheduling the supporting social distribution. Use this skill whenever the user wants to act on a
+  and scheduling the supporting social distribution. Use this skill when the user wants to act on a
   site/SEO audit by getting content fixed and promoted, or says things like "audit the site and help us
   fix the weak pages", "we need to rewrite these pages and approve the new copy", "coordinate a content
   refresh", "turn audit findings into an action plan with social distribution", or "which pages should we
-  fix and how do we get the updates reviewed". Always activate when SE Ranking findings need to become
-  reviewed, approved content plus a social push.
+  fix and how do we get the updates reviewed".
 ---
 
 # Site audit → coordinated rewrite + social distribution
@@ -17,26 +16,24 @@ Close the loop between *finding* SEO problems (SE Ranking) and *fixing and promo
 
 ## Prerequisites
 
-- **SE Ranking MCP** connected (a project enables repeatable audits + competitive context; one-off audits work without one).
-- **Planable MCP** connected, with a **Universal content page** for the page-copy review and **social pages** for distribution. Pages are added inside Planable — they can't be created via the connector.
+- **SE Ranking connector** connected (a project enables repeatable audits + competitive context; one-off audits work without one).
+- **Planable connector** connected, with a **Universal content page** for the page-copy review and **social pages** for distribution. Pages are added inside Planable — they can't be created via the connector.
   - These two may live in **different workspaces** (e.g. a "Universal pages" workspace for page copy and a brand workspace for social). That's fine — run the rewrite in whichever workspace has the Universal page, and the distribution in whichever has the connected social pages. Confirm both up front with `list_pages`; if the Universal page is missing, ask the user to add one.
 
 ## Connector health check
 
-Before doing anything else, verify both MCPs are reachable:
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Also check that Planable responds with `list_workspaces`. Run both checks before you stop, so the user can fix both connectors at once.
 
-- **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
+If either call fails, returns a sign-in error, or its tool isn't available, stop and tell the user, in one message, every connector that isn't responding:
+  > "The [SE Ranking / Planable] connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
-Only continue to the process steps below once both calls return a successful response.
+Continue to the process steps below once both calls succeed.
 
 ## Process
 
 ### 1. Get the audit — reuse before you crawl
 A full crawl is slow and consumes plan crawl budget, so **check for an existing audit first**:
-- `PROJECT_listAudits` (or `DATA_listAudits`) — if a recent **finished** audit exists for the domain, reuse it; read it with `PROJECT_getAuditReport` / `DATA_getAuditReport(audit_id)`. Note the audit date and tell the user how fresh it is — offer to re-run if it's stale (more than a month or two old).
+- `PROJECT_listAudits` (or `DATA_listAudits`) — if a recent **finished** audit exists for the domain, reuse it and read it with `PROJECT_getAuditReport` / `DATA_getAuditReport(audit_id)`. Note the audit date and tell the user how fresh it is — offer to re-run if it is stale, more than a month or two old.
 - Only if none exists (or the user wants fresh data): `PROJECT_createAudit(domain, settings?)` → poll readiness → `getAuditReport`. Without a project, use `DATA_createStandardAudit` (or `createAdvancedAudit`). Scope `max_pages` sensibly for large sites.
 
 Then list the specific pages behind each issue with `DATA_getAuditPagesByIssue` / `getIssuesByUrl`. Focus on issues that move rankings and map to page copy: duplicate/missing titles & descriptions, missing H1s, thin content, plus technical flags (broken links, indexability, redirects).
@@ -58,7 +55,7 @@ For each agreed page, write the improved copy (title, meta description, H1/H2 ou
 This gives the team a real review object:
 - `create_comment(workspaceId, postId, text)` for feedback and questions (`teamOnly: true` for internal notes).
 - `update_post(workspaceId, postId, text)` to apply revisions in place.
-- `approve_post(workspaceId, postId)` for sign-off.
+- `approve_post(workspaceId, postId)` for sign-off. Approve only the posts the user names, after they confirm. Otherwise leave sign-off to the reviewers in Planable.
 
 **Keep the page-copy drafts separate from the social posts** — `create_grouped_post` splits universal and non-universal pages into different sub-groups, so don't try to sync website copy and social captions in one grouped post.
 
@@ -68,7 +65,7 @@ For each approved page refresh, draft social posts that announce or support it �
 **Scheduling — ask before creating.** Don't guess dates or leave everything undated by default. Ask how the user wants the batch dated and offer: **spread evenly** across a window (e.g. the next 7 days, one post per slot at a sensible hour), a **fixed cadence/interval** (e.g. every weekday at 10:00, laid out from a start date they give), **manual** dates per post, or **no dates yet** (undated drafts to place on the calendar later). Convert each chosen time to ISO 8601 and pass it as `scheduledAt`. Keep posts as **proposed drafts** — don't set `publishAtScheduledDate` — so nothing auto-publishes; only set it `true` if the user explicitly wants auto-publishing. Scheduled times are treated as **UTC**, so confirm the timezone or state that times are UTC.
 
 ### 6. Hand off the publish step
-The approved page copy is ready for whoever owns the website/CMS to publish — that step is manual and outside these MCPs. Summarise: which pages were drafted, their review/approval state, and the social posts queued to distribute them. Offer to re-audit after changes ship to confirm the issues cleared.
+The approved page copy is ready for whoever owns the website/CMS to publish — that step is manual and outside these connectors. Summarise: which pages were drafted, their review/approval state, and the social posts queued to distribute them. Offer to re-audit after changes ship to confirm the issues cleared.
 
 ## Content pointers: writing for keywords & AI visibility gaps
 
@@ -98,7 +95,7 @@ Keep these in mind when writing the page-rewrite copy and the supporting social 
 
 ## Edge cases & limits
 
-- **Publishing to the website is out of scope.** These MCPs review and approve the copy and handle social distribution; they do not push to a CMS. Be explicit about the handoff.
+- **Publishing to the website is out of scope.** These connectors review and approve the copy and handle social distribution; they do not push to a CMS. Be explicit about the handoff.
 - **Universal page and social pages may be in different workspaces.** Don't assume one workspace has both — confirm with `list_pages` and run each layer where its pages live.
 - **Pages can't be created via the connector.** If a workspace lacks a Universal content page (or the needed social pages), ask the user to add them in Planable first.
 - **Approvals require a configured workflow.** `approve_post` only works if the workspace has an approval workflow; if not, use comments for sign-off and note it.

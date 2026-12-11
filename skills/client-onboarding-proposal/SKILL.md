@@ -3,12 +3,11 @@ name: client-onboarding-proposal
 description: >
   Build a data-backed client onboarding proposal for an agency starting a new engagement, combining an
   SE Ranking SEO + AI-search audit with a Planable analysis of the client's current social performance.
-  Use this skill whenever an agency wants to show a new (or about-to-sign) client where they stand and
+  Use this skill when an agency wants to show a new (or about-to-sign) client where they stand and
   what the plan is, or says things like "build an onboarding proposal for [client]", "we're starting with
   [client], put together the SEO + social analysis", "create a client proposal with audit and social
   baseline", "scope a SEO + AI + social engagement", or "show the client their opportunities and our plan".
-  Assumes the client's social accounts are already connected in Planable. Always activate for new-engagement
-  proposals that pair SE Ranking analysis with Planable social data.
+  Assumes the client's social accounts are already connected in Planable.
 ---
 
 # Client onboarding proposal
@@ -19,20 +18,18 @@ Produce the document an agency brings to the start of a client relationship: an 
 
 ## Prerequisites
 
-- **SE Ranking MCP** connected (Data API for research + audit; a project is optional, and an existing finished audit can be reused via `PROJECT_listAudits` instead of crawling).
-- **Planable MCP** connected, with the **client's workspace and connected social pages** available.
+- **SE Ranking connector** connected (Data API for research + audit; a project is optional, and an existing finished audit can be reused via `PROJECT_listAudits` instead of crawling).
+- **Planable connector** connected, with the **client's workspace and connected social pages** available.
 - The user provides: client domain + brand, market/country (default `us`), 2–4 competitors, and the Planable workspace. Optionally the engagement goals (e.g. lead gen, brand, local).
 
 ## Connector health check
 
-Before doing anything else, verify both MCPs are reachable:
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Also check that Planable responds with `list_workspaces`. Run both checks before you stop, so the user can fix both connectors at once.
 
-- **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
+If either call fails, returns a sign-in error, or its tool isn't available, stop and tell the user, in one message, every connector that isn't responding:
+  > "The [SE Ranking / Planable] connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
-Only continue to the process steps below once both calls return a successful response.
+Continue to the process steps below once both calls succeed.
 
 ## Process
 
@@ -51,7 +48,7 @@ Confirm the client domain, competitors, the Planable workspace, and what the eng
 - `list_pages(workspaceId)` — the connected channels.
 - `get_page_metrics_summary(workspaceId, pageIds, startDate, endDate)` — **account-level** reach: audience (followers), total page impressions, and engagement rate. This is the size-of-presence number.
 - `get_post_metrics_summary(workspaceId, pageIds, startDate, endDate)` — **published-content** performance in the window (impressions/engagement *of the posts*). These two impression figures are different scopes (page reach vs post reach) — report them separately and don't add or conflate them.
-- `get_post_metrics(workspaceId, pageIds, ...)` — current top posts (what already resonates): page through the period and rank the posts by engagement (it returns the newest posts first, so `limit: 5` alone gives the 5 newest, not the top 5).
+- `get_post_metrics(workspaceId, pageIds, ...)` — current top posts, the ones that already resonate: page through the period and rank the posts by engagement (it returns the newest posts first, so `limit: 5` alone gives the 5 newest, not the top 5).
 - `list_posts(workspaceId, ...)` — current cadence and how much is actually scheduled vs idle.
 - Read it as a baseline: cadence, engagement rate, platform mix, and the obvious gaps.
 

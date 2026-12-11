@@ -1,37 +1,35 @@
 ---
 name: local-gmb-visibility
 description: >
-  Build and track local search visibility with SE Ranking city-level rank tracking and turn it into
-  local social content in Planable, including Google Business Profile posts. Use this skill whenever the
-  user wants to grow a business's presence in a specific city or cities and pair it with local social,
-  or says things like "track our rankings in [city]", "set up local rank tracking", "we want to show up
-  in local search", "create Google Business Profile posts", "local SEO plus social for our locations", or
-  "how are we ranking city by city and what should we post locally". Always activate for local/multi-location
-  visibility work that combines SE Ranking rankings with Planable local/GMB content.
+  Local SEO that starts from SE Ranking data: set up and track city-level rank tracking, then turn the
+  rankings into local social and Google Business Profile posts in Planable. Use this skill
+  for local SEO and multi-location visibility work that starts from SE Ranking data, when the user says
+  things like "track our rankings in [city]", "set up local rank tracking", "we want to show up in local
+  search", "local SEO plus social for our locations", or "how are we ranking city by city and what should
+  we post locally". To draft posts without SE Ranking data, Google Business Profile posts included, use
+  draft-post-batch instead.
 ---
 
 # Local + Google Business Profile visibility
 
 Pair SE Ranking's city-level rank tracking with Planable's local content — including Google Business Profile posts — so a business can see how it ranks in each target city and publish location-relevant content against it.
 
-> **Scope note.** This skill covers **city-level keyword rank tracking** (SE Ranking projects with geo-targeted search engines) and **local social/GMB content** (Planable). SE Ranking's dedicated **Local Marketing** module — listings management, review monitoring, and the local rank grid/heatmap — is **not** exposed through the MCP, so those aren't part of this workflow. Set expectations accordingly.
+> **Scope note.** This skill covers **city-level keyword rank tracking** (SE Ranking projects with geo-targeted search engines) and **local social/GMB content** (Planable). SE Ranking's dedicated **Local Marketing** module — listings management, review monitoring, and the local rank grid/heatmap — is **not** available through the SE Ranking connector, so those aren't part of this workflow. Set expectations accordingly.
 
 ## Prerequisites
 
-- **SE Ranking MCP** connected, with permission to create/use a project (rank tracking is project-based).
-- **Planable MCP** connected. Before planning GMB posts, confirm a connected **Google Business Profile** page exists: call `list_pages` and look for a page with `type: "googleMyBusiness"`. If there isn't one, tell the user GMB isn't connected and fall back to other local social pages.
+- **SE Ranking connector** connected, with permission to create/use a project (rank tracking is project-based).
+- **Planable connector** connected. Before planning GMB posts, confirm a connected **Google Business Profile** page exists: call `list_pages` and look for a page with `type: "googleMyBusiness"`. If there isn't one, tell the user GMB isn't connected and fall back to other local social pages.
 - The user provides: business domain, the target city/cities, the core local keywords (e.g. "emergency plumber [city]"), and the Planable workspace.
 
 ## Connector health check
 
-Before doing anything else, verify both MCPs are reachable:
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Also check that Planable responds with `list_workspaces`. Run both checks before you stop, so the user can fix both connectors at once.
 
-- **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
+If either call fails, returns a sign-in error, or its tool isn't available, stop and tell the user, in one message, every connector that isn't responding:
+  > "The [SE Ranking / Planable] connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
-Only continue to the process steps below once both calls return a successful response.
+Continue to the process steps below once both calls succeed.
 
 ## Process
 
@@ -48,7 +46,7 @@ Confirm the cities, the local keywords per city, the business domain, and the Pl
 ### 3. Read local performance
 - `PROJECT_getPositionHistory(site_id, type, site_engine_id?, date_from, date_to)` — rankings over time, filterable to a single city engine. Use `avg_pos` and `visibility`.
 - `PROJECT_addCompetitor` + `PROJECT_getCompetitorPositions(competitor_id)` — how local competitors rank for the same terms.
-- For a live local SERP / local-pack read, `DATA_getSerpLocations` (to find the `location_id`) → `DATA_getSerpResults(location_id=...)`. **Heads-up: `getSerpLocations` can return a very large payload** (hundreds of thousands of characters for a broad query). Pass a specific `q` (e.g. "Brooklyn" or "New York, NY"), and if the result is still huge it's written to a file — extract the one matching `location_id` with `jq` rather than loading the whole thing. For tracking setup you usually only need `getAvailableRegions`, so reserve `getSerpLocations` for when a live SERP read is essential.
+- For a live local SERP / local-pack read, `DATA_getSerpLocations` (to find the `location_id`) → `DATA_getSerpResults(location_id=...)`. **Heads-up: `getSerpLocations` can return a very large payload** (hundreds of thousands of characters for a broad query). Pass a specific `q` (e.g. "Brooklyn" or "New York, NY"), and if the result is still huge it's written to a file — pick out the one matching `location_id` rather than loading the whole thing. For tracking setup you usually only need `getAvailableRegions`, so reserve `getSerpLocations` for when a live SERP read is essential.
 - `DATA_getDomainKeywordsComparison` — local keyword gaps vs competitors.
 
 ### 4. Build the local content plan
@@ -90,8 +88,8 @@ Keep these in mind when creating local social and Google Business Profile conten
 
 ## Edge cases & limits
 
-- **Local Marketing module not available via MCP:** no listings management, review monitoring, or local rank grid/heatmap. City-level keyword rank tracking is the substitute for "local ranking performance".
-- **GMB analytics gap:** Planable's connector does not return performance metrics for Google Business Profile pages, so local social *results* can't be fully reported through these MCPs — note this when setting up tracking.
+- **Local Marketing module not available through the connector:** no listings management, review monitoring, or local rank grid/heatmap. City-level keyword rank tracking is the substitute for "local ranking performance".
+- **GMB analytics gap:** Planable's connector does not return performance metrics for Google Business Profile pages, so local social *results* can't be fully reported through these connectors — note this when setting up tracking.
 - **No GMB page connected:** if `list_pages` shows no `googleMyBusiness` page, you can't post to GMB via the connector — say so and use other local pages.
 - **Rank tracking is project-based and consumes plan limits** (keywords × search engines). Multi-location setups multiply quickly — confirm scope before creating many city engines, and offer cleanup (`PROJECT_deleteSearchEngine` / `PROJECT_deleteKeywords`) for throwaway test setups.
 - Posts are created as drafts; publishing happens in Planable after approval.
