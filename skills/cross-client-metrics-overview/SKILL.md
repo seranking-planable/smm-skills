@@ -2,12 +2,12 @@
 name: cross-client-metrics-overview
 description: >
   Pull and compare performance metrics across multiple Planable workspaces (clients or brands)
-  in a single view. Use this skill whenever the user wants to compare clients, see how all
+  in a single view. Use this skill when the user wants to compare clients, see how all
   accounts are performing, get an agency-wide metrics overview, or says things like
   "how are all my clients doing", "compare performance across workspaces", "give me a
   cross-client report", "agency overview", "which client is performing best", or
-  "metrics across all accounts". Always activate for multi-workspace analytics queries
-  in Planable. For single-workspace reports, use the monthly-performance-summary skill instead.
+  "metrics across all accounts". For single-workspace reports, use the
+  monthly-performance-summary skill instead.
 ---
 
 # Cross-client metrics overview

@@ -3,36 +3,35 @@ name: ai-search-gaps-to-social-campaign
 description: >
   Find the AI-search prompts and topics where a brand is invisible (or losing to competitors) in
   SE Ranking, then turn those gaps into a social campaign in Planable and set up before/after tracking.
-  Use this skill whenever the user wants to improve how their brand shows up in AI answers (ChatGPT,
-  Perplexity, Gemini, Google AI Overview, AI Mode) through content, or says things like "what should we
-  post to get cited by AI", "where are competitors winning in AI answers and we're not", "create content
-  for the prompts we're missing", "improve our AI visibility with social", "AEO/GEO content plan", or
-  "turn our AI search gaps into posts". Always activate when AI-search visibility is the goal and Planable
-  is where the content will be made.
+  Use this skill when the user wants to improve how their brand shows up in AI answers (ChatGPT,
+  Perplexity, Gemini, Google AI Overview, AI Mode) through social content, or says things like "what
+  should we post to get cited by AI", "where are competitors winning in AI answers and we're not",
+  "create content for the prompts we're missing", "improve our AI visibility with social", "AEO/GEO
+  content plan", or "turn our AI search gaps into posts".
 ---
 
 # AI-search gaps → social campaign
 
 Use SE Ranking's AI Search data to see which prompts and narratives a brand owns, which competitors own, and which are wide open — then build social content in Planable that stakes a claim in the missing narratives, and instrument it so impact is measurable.
 
-> **Scope note (read this).** SE Ranking's AI Search MCP tools expose brand presence, link presence, share of voice, and the prompts behind them. They do **not** expose sentiment scoring. Do not report or imply sentiment from these tools. Social content is one lever on AI visibility — LLM citation is also driven by website content and authority, which is outside what these two MCPs publish.
+> **Scope note.** SE Ranking's AI Search tools expose brand presence, link presence, share of voice, and the prompts behind them. They do **not** expose sentiment scoring. Do not report or imply sentiment from these tools. Social content is one lever on AI visibility — LLM citation is also driven by website content and authority, which is outside what these two connectors publish.
 
 ## Prerequisites
 
-- **SE Ranking MCP** connected (AI Search Data API; optionally a project for the AI Result Tracker, which enables ongoing prompt tracking).
-- **Planable MCP** connected, with the destination workspace and pages.
+- **SE Ranking connector** connected (AI Search Data API; optionally a project for the AI Result Tracker, which enables ongoing prompt tracking).
+- **Planable connector** connected, with the destination workspace and pages.
 - The user provides: target domain + brand name, country (default `us`), competitor domains + brand names (up to 10), and optionally which engines to focus on (default: all of `ai-overview`, `ai-mode`, `chatgpt`, `perplexity`, `gemini`).
 
 ## Connector health check
 
-Before doing anything else, verify both MCPs are reachable:
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Then check that Planable responds with `list_workspaces`.
 
-- **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
+- **SE Ranking:** if `DATA_getSubscription` fails or returns a sign-in error, stop and tell the user:
   > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
+- **Planable:** if `list_workspaces` fails or returns a sign-in error, stop and tell the user:
+  > "The Planable connector isn't responding. Please connect the Planable connector from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
-Only continue to the process steps below once both calls return a successful response.
+Continue to the process steps below once both calls succeed.
 
 ## Process
 
@@ -96,13 +95,13 @@ Keep these in mind when creating social content meant to target a specific keywo
 
 ## Tips
 
-- Respect the Data API rate limit (~10 req/s); with several brands × engines × prompt queries, pace the loop — and prefer narrow leaderboard calls over one giant one (see step 2).
+- Respect the Data API rate limit (~10 req/s); with several brands × engines × prompt queries, pace the loop — and prefer narrow leaderboard calls over one giant one, as in step 2.
 - Report zero as zero. If an engine returns no prompts for a brand, say so — don't estimate.
 - Recommend re-running monthly and diffing — AI visibility moves slowly, so a single snapshot isn't a verdict.
 
 ## Edge cases & limits
 
-- **No sentiment.** These tools don't measure how a brand is *talked about*, only whether/where it appears. If the user wants sentiment, say it's not available through the connected MCPs.
+- **No sentiment.** These tools don't measure how a brand is *talked about*, only whether/where it appears. If the user wants sentiment, say it's not available through the connected tools.
 - **Social is indirect.** Appearing in AI answers is heavily influenced by citable web content. This skill drives the social lever and tracks the result; it cannot publish or score website pages.
 - **Ongoing tracking needs a project.** The one-off `DATA_` AI Search calls work without a project; the AI Result Tracker (prompts over time) requires an SE Ranking project.
 - Posts are created as drafts — publishing happens in Planable after approval.

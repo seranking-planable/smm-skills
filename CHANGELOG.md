@@ -4,6 +4,25 @@ All notable changes to the `planable` plugin (named `planable-smm` before 2.0.0)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.8] - 2026-12-11
+
+The Claude directory's automated review held 2.0.7 for a person's approval. It holds plugins that sign in to an account, send data elsewhere, or load instructions or code from a server. This release removes what could read that way.
+
+### Removed
+
+- The plugin no longer sets up its own Planable connection. The skills use the Planable connector from the Claude directory, as they already did for SE Ranking. If you installed an earlier version, connect Planable from the Claude directory.
+
+### Changed
+
+- The HTML reports of `monthly-performance-summary`, `content-pattern-intelligence` and `seo-ai-social-report` load nothing from the internet. They use the fonts already on the device instead of Google Fonts, and `seo-ai-social-report` draws its charts in the page instead of loading Chart.js.
+- `draft-post-batch` spells out how it uploads files from the user's computer when there is no upload card: only the files the user picked or attached in the conversation, only to the upload link that Planable returned for the post, and one file at a time. For a post created for several pages at once, it attaches the files to each post in the group.
+- `site-audit-to-social-distribution` approves page copy only for the posts the user names, after they confirm.
+- `local-gmb-visibility` no longer claims every request for Google Business Profile posts. It covers local SEO work that starts from SE Ranking data, and `draft-post-batch` drafts other posts, Google Business Profile posts included.
+- Skill descriptions no longer say to always use them, and point to the skill that fits better where two overlap.
+- The six ecosystem skills still start with the SE Ranking subscription check, worded as a first step instead of a rule, and tell the user to connect Planable from the Claude directory instead of linking to a setup guide.
+- README: says how to connect Planable from the Claude directory, that the plugin adds no tools of its own, what `draft-post-batch` uploads, and that the reports load nothing from the internet.
+- `plugin.json` links its documentation to this README.
+
 ## [2.0.7] - 2026-12-10
 
 ### Changed

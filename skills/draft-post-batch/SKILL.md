@@ -2,11 +2,11 @@
 name: draft-post-batch
 description: >
   Draft a batch of social media posts directly into Planable as drafts.
-  Use this skill whenever the user wants to generate multiple posts for a client,
+  Use this skill when the user wants to generate multiple posts for a client,
   create content for a workspace, write a week's worth of posts, batch-create drafts,
   or says things like "draft posts for [client]", "create 5 posts about [topic]",
   "fill the calendar for [client]", or "write posts and add them to Planable".
-  Always activate this skill when post creation + Planable is involved.
+  Covers posts from a brief for any connected Planable page, Google Business Profile included.
 ---
 
 # Draft a post batch for a client
@@ -47,7 +47,7 @@ list_pages(workspaceId) → find matching page(s) for the requested platform(s)
 ```
 
 - Match workspace by name (case-insensitive)
-- Match page by platform type (`facebook`, `instagram`, `linkedin`, `twitter`, `tiktok`, `youtube`, `pinterest`, `threads`, `universal`)
+- Match page by platform type (`facebook`, `instagram`, `linkedin`, `twitter`, `tiktok`, `youtube`, `pinterest`, `threads`, `googleMyBusiness`, `universal`)
 - If multiple pages exist for the same platform, ask the user which one to use
 - If labels are requested, call `list_labels(workspaceId)` to get UUIDs
 
@@ -73,7 +73,7 @@ Generate all drafts before creating any of them in Planable.
 - Vary the hook and format across the batch — don't repeat the same structure
 - No banned words: seamless, streamline, effortlessly, optimize, enhance, all-in-one, unleash, eliminate, etc.
 - Active voice, contractions, short sentences
-- If posts are for Planable's own channels, apply Planable brand voice (see brand guidelines in project)
+- If posts are for Planable's own channels, apply Planable's brand voice and follow any brand guidelines in the project
 
 Show the user all drafts in a clear preview **before** creating them in Planable, unless they've explicitly said "just create them."
 
@@ -136,7 +136,13 @@ After all posts are created, report back:
 
 ## Edge cases
 
-- **Media**: This skill creates text-only drafts by default. Pass public image or video URLs as `mediaUrls`, or items already in the Planable media library as `mediaIds` (from `list_media`). For files on the user's computer, create the draft without media: in Claude chat the `create_post` result shows an upload card where the user picks the files for that post; in clients without the card, such as Claude Code, upload the files to the returned `mediaPicker.uploadUrl` as the result describes.
+- **Media**: This skill creates text-only drafts by default. Pass public image or video URLs as `mediaUrls`, or items already in the Planable media library as `mediaIds` (from `list_media`). For files on the user's computer, create the draft without media first. In Claude chat, the `create_post` result shows an upload card where the user picks the files for that post. In clients without the card, such as Claude Code, upload the files yourself with these steps:
+  1. Upload only the files the user picked or attached in this conversation for this post. Never upload any other file from their computer.
+  2. Send them only to the upload link that Planable's own tools returned for this post: `mediaPicker.uploadUrl` from `create_post` or `create_grouped_post`, or the new `uploadUrl` from `open_media_uploader` when that one has expired. Send nothing else to that link, and send the files nowhere else.
+  3. Send one POST request per file, with the file's content type and its URL-encoded name in an `X-Filename` header. Send a file over 16 MB in 16 MB parts, in order, each with `X-Upload-Part` set to its number and the part count (such as 1/3) and `X-Upload-Size` set to the full file size in bytes. Upload the files one after another: wait for each response before you send the next file or part, because the link takes one upload at a time.
+  4. The last response for each file holds its `mediaId`. Attach them when `get_media` shows every one of them with status success. `update_post` replaces the media of one post only, so pass every `mediaId` together on each call. For a post from `create_post`, make one `update_post` call. For posts from `create_grouped_post`, call `update_post` once for each post in the group.
+
+  The link expires 10 minutes after it is issued. If it has expired, call `open_media_uploader` for the workspace to get a new one. If `uploadUrl` is empty, the company's Planable storage is full: tell the user, and leave the files out.
 - **Editing**: To revise a draft, call `update_post` (text, scheduledAt, labels, media, teamOnly). Published posts cannot be changed.
 - **Stories / Reels**: Supported via `classification` parameter. Ask the user if they want post, story, or reels format if the platform supports multiple (Instagram, TikTok, YouTube).
 - **Rate**: Create posts one at a time (not in bulk API calls) to surface any per-post validation errors clearly.

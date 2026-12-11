@@ -2,12 +2,10 @@
 name: pending-approvals-roundup
 description: >
   Fetch and summarize all posts pending approval across one or more Planable workspaces.
-  Use this skill whenever the user asks about approvals, wants to know what's waiting
-  for review, says things like "what needs my approval", "show me pending posts",
-  "what's waiting for sign-off", "approval queue", "morning check-in", or
-  "what posts are stuck". Also activate when the user asks for a daily or weekly
-  content status across clients. Always use this skill for approval-related queries
-  that touch Planable.
+  Use this skill when the user asks about Planable approvals, wants to know what's waiting
+  for review, or says things like "what needs my approval", "show me pending posts",
+  "what's waiting for sign-off", "approval queue", "morning check-in on approvals", or
+  "what posts are stuck".
 ---
 
 # Pending approvals roundup

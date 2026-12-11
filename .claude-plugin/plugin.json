@@ -1,7 +1,7 @@
 {
   "name": "planable",
   "displayName": "Planable",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Production-ready skills for social media managers using Planable: draft post batches, clear the approval queue, audit the calendar, build monthly performance reports, compare clients, surface content patterns, and — with SE Ranking connected — turn SEO and AI-search gaps into social campaigns, coordinate page rewrites, run local/GBP visibility, build onboarding proposals, and generate unified SEO + AI + social reports.",
   "author": {
     "name": "Planable",
@@ -25,7 +25,7 @@
   ],
   "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://planable.io/privacy",
-  "documentationUrl": "https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools",
+  "documentationUrl": "https://github.com/seranking-planable/smm-skills#readme",
   "supportUrl": "https://help.planable.io",
   "termsOfServiceUrl": "https://planable.io/terms"
 }

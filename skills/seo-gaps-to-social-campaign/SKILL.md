@@ -2,13 +2,13 @@
 name: seo-gaps-to-social-campaign
 description: >
   Turn SE Ranking search-opportunity insights into a ready-to-publish social campaign in Planable.
-  Use this skill whenever the user wants to convert SEO research into social content — keyword gaps,
+  Use this skill when the user wants to convert SEO research into social content — keyword gaps,
   competitor wins, ranking losses, question keywords, or new topic opportunities — and have the posts
   drafted and scheduled in Planable. Trigger on things like "what should we post based on our SEO data",
   "turn these keyword gaps into posts", "our competitor is ranking for X, make social content about it",
   "repurpose our ranking opportunities into a campaign", "build a social campaign from search demand", or
-  "fill the calendar based on what people are searching". Always activate when SE Ranking research is the
-  starting point and Planable is the destination.
+  "fill the calendar based on what people are searching". It fits when SE Ranking research is the
+  starting point. For posts from a plain brief, use draft-post-batch.
 ---
 
 # SEO gaps → social campaign
@@ -17,20 +17,20 @@ Connect SE Ranking (where the demand and the gaps live) to Planable (where conte
 
 ## Prerequisites
 
-- **SE Ranking MCP** connected (Data API for research; a project is optional but unlocks ranking-loss detection).
-- **Planable MCP** connected, with the destination workspace and at least one connected page.
+- **SE Ranking connector** connected (Data API for research; a project is optional but unlocks ranking-loss detection).
+- **Planable connector** connected, with the destination workspace and at least one connected page.
 - The user provides: target domain, market/country (default `us`), the Planable workspace, and ideally 1–3 competitor domains. Number of posts defaults to 6 if unspecified.
 
 ## Connector health check
 
-Before doing anything else, verify both MCPs are reachable:
+Start by checking the SE Ranking subscription with `DATA_getSubscription`, so you can tell the user early if a feature isn't in their plan. Then check that Planable responds with `list_workspaces`.
 
-- **SE Ranking:** call `DATA_getSubscription`. If it fails or returns an auth error, stop immediately and tell the user:
+- **SE Ranking:** if `DATA_getSubscription` fails or returns a sign-in error, stop and tell the user:
   > "The SE Ranking connector isn't responding. Please connect it from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
-- **Planable:** call `list_workspaces`. If it fails or returns an auth error, stop immediately and tell the user:
-  > "The Planable connector isn't responding — please reconnect it before we continue. Setup guide: https://help.planable.io/hc/en-us/articles/27538577098780-How-to-connect-Planable-MCP-to-your-AI-tools"
+- **Planable:** if `list_workspaces` fails or returns a sign-in error, stop and tell the user:
+  > "The Planable connector isn't responding. Please connect the Planable connector from the Claude directory, or reconnect it, before we continue. In Claude Code, connect it on claude.ai, then start a new session."
 
-Only continue to the process steps below once both calls return a successful response.
+Continue to the process steps below once both calls succeed.
 
 ## Process
 
@@ -41,11 +41,11 @@ Confirm: target domain, country, competitors (optional), the Planable workspace 
 Work sequentially (respect the Data API limit of ~10 requests/second). Save raw results as you go.
 
 - `DATA_getDomainOverviewWorldwide` + `DATA_getDomainKeywords` — the target's current footprint and best existing keywords. The target's own strong/striking-distance keywords are often the most on-brand campaign fuel, so mine these first.
-- `DATA_getDomainCompetitors` — confirm the real organic competitors (sort by shared keywords; take the top 3–5). Note: this call returns the full set and may be written to a file — read and parse it.
+- `DATA_getDomainCompetitors` — confirm the real organic competitors: rank them by shared keywords and keep the top 3–5. Note: this call returns the full set and may be written to a file — read and parse it.
 - `DATA_getDomainKeywordsComparison` — the core gap list: keywords competitors rank for that the target does not. Filter to keep it useful (e.g. informational/commercial intent, volume > a sensible floor, difficulty the domain can realistically win). **Then judge relevance, not just the numbers** — competitor gap lists are noisy and surface off-brand junk (glossary entries, follower-farming terms like "free followers", unrelated blog tangents). Discard anything that isn't a topic the target could credibly post about; a high-volume term the brand has no business addressing is not an opportunity. If a strict filter returns almost nothing, loosen one threshold or try another competitor rather than forcing a campaign out of junk.
 - `DATA_getRelatedKeywords` + `DATA_getKeywordQuestions` — expansion terms and real questions people ask. **Question keywords are gold for social hooks** — they map directly to post openers. These endpoints often return only a handful of rows per seed, so query **several seeds (3–5 core topics) and aggregate** rather than trusting one; a seed returning 1–2 questions is normal, not a sign there's no demand.
 - `DATA_getSerpResults` for the 2–4 strongest themes — read the intent and the SERP features so the social angle matches what searchers actually want.
-- **Ranking losses (if a project exists):** call `PROJECT_getPositionHistory` (type `avg_pos` or `visibility`) to find terms that slipped. A recovering or slipping keyword is a strong "we have something to say" social trigger. If there is no project, skip this and rely on the gap analysis above.
+- **Ranking losses (if a project exists):** call `PROJECT_getPositionHistory` with type set to `avg_pos` or `visibility` to find terms that slipped. A recovering or slipping keyword is a strong "we have something to say" social trigger. If there is no project, skip this and rely on the gap analysis above.
 
 ### 3. Cluster into themes, then into angles
 Group the keywords/questions into 3–6 content themes. For each theme, write a one-line rationale tied to the data (volume, gap size, intent, or a ranking move). Then translate each theme into concrete social angles — a question keyword becomes a hook, a comparison term becomes a carousel, a how-to becomes a tips post.
@@ -53,7 +53,7 @@ Group the keywords/questions into 3–6 content themes. For each theme, write a 
 Surface the themes to the user **before** drafting, so they can steer.
 
 ### 4. Draft the posts
-Write platform-appropriate copy for each post (see length/format norms below). Vary hooks and formats across the batch — don't repeat one structure. Keep each post traceable to its source keyword/question so the user understands the "why".
+Write platform-appropriate copy for each post, using the length and format norms below. Vary hooks and formats across the batch — don't repeat one structure. Keep each post traceable to its source keyword/question so the user understands the "why".
 
 | Platform | Length | Notes |
 |---|---|---|
@@ -105,6 +105,6 @@ Keep these in mind when creating social content meant to target a specific keywo
 ## Edge cases & limits
 
 - **Ranking-loss detection needs an SE Ranking project** with position history. Without one, the campaign is built from competitor gap analysis (still strong, just not loss-driven).
-- **No SE Ranking Content Editor via MCP.** This skill drafts the social copy directly; it does not produce a Content-Editor optimization score. If the user needs website/blog copy scored, that step stays in the SE Ranking UI.
+- **No SE Ranking Content Editor through the connector.** This skill drafts the social copy directly; it does not produce a Content-Editor optimization score. If the user needs website/blog copy scored, that step stays in the SE Ranking UI.
 - **Instagram/visual platforms require media.** Text-only drafts will flag a validation error; offer to attach a public image URL via `mediaUrls`, or note that media must be added in Planable before publishing.
 - This skill creates social drafts only — publishing happens in Planable after approval.

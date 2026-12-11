@@ -2,12 +2,13 @@
 name: monthly-performance-summary
 description: >
   Generate a clear, client-ready social media performance summary from Planable analytics
-  or a user-uploaded CSV export. Use this skill whenever the user asks for a monthly report,
-  performance recap, analytics summary, results overview, or says things like "summarize
-  last month's performance", "give me a report for [client]", "how did we do this month",
-  "pull the analytics for [workspace]", or uploads a CSV with social media data and asks
-  for a summary. Works with or without a Planable account — activate for any analytics
-  summary request, whether the source is the Planable connector or a file upload.
+  or a user-uploaded CSV export. Use this skill when the user asks for a social media monthly
+  report, performance recap, analytics summary, or results overview for a client, or says things
+  like "summarize last month's performance", "give me a report for [client]", "how did we do this
+  month", "pull the analytics for [workspace]", or uploads a CSV with social media data and asks
+  for a summary. Works with or without a Planable account. To compare several clients, use
+  cross-client-metrics-overview, and for one report that also covers SEO and AI search, use
+  seo-ai-social-report.
 ---
 
 # Monthly performance summary
@@ -166,8 +167,8 @@ Small, muted section at the bottom. Flag data gaps, unsupported platforms, repor
 
 ### HTML/CSS requirements
 
-- Single self-contained `.html` file — no external dependencies except Google Fonts (loaded via `<link>`)
-- Use a distinctive font: `DM Sans` or `Plus Jakarta Sans` for body, `Sora` or `Bricolage Grotesque` for headings
+- Single self-contained `.html` file that loads nothing from the internet — no external fonts, stylesheets, scripts or images
+- Use a system font stack for body and headings: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`. Give headings their character with weight (700–800), size and tight letter-spacing
 - CSS variables for all colors — define at `:root`
 - Responsive: works at 900px+ desktop width; cards wrap gracefully on smaller screens
 - No JS required — pure HTML/CSS

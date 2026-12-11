@@ -3,13 +3,12 @@ name: content-pattern-intelligence
 description: >
   Analyze top-performing posts across three performance lenses — engagement, impressions,
   and engagement rate — to identify content patterns and give the user specific hypotheses
-  to test in their next posts. Use this skill whenever the user asks things like "what's
+  to test in their next posts. Use this skill when the user asks things like "what's
   working in my content", "what should I post more of", "why are some posts doing better",
   "what patterns do you see", "give me content ideas based on my best posts", "what content
   works best for [client]", "analyze my top posts", or "what should I try next month".
-  Also activate when the user wants to understand performance beyond just numbers — when
-  they're asking for creative direction, not just a report. Always use this skill instead
-  of a generic performance summary when the user's goal is to improve future content.
+  It fits when the user wants creative direction for future posts, not just a report.
+  For a numbers recap, use monthly-performance-summary.
 ---
 
 # Content pattern intelligence
@@ -311,7 +310,7 @@ The HTML file is a visual companion to the text output — same structure, same 
 
 **Aesthetic:** Clean, modern, data-forward. Use Planable green `#3BBA7B` as the primary accent. Card layout. Clear hierarchy. Feels like a real agency deliverable, not a generated doc.
 
-**Font:** Load `Plus Jakarta Sans` from Google Fonts for body; `Bricolage Grotesque` for headings.
+**Font:** a system font stack for body and headings, `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`. Give headings their character with weight (700–800), size and tight letter-spacing. Load no web fonts.
 
 **Color palette:**
 
@@ -429,7 +428,7 @@ Set `--bar-width` as an inline style per bar based on the actual data values.
 
 #### HTML technical requirements
 
-- Single self-contained `.html` file — no external dependencies except Google Fonts
+- Single self-contained `.html` file that loads nothing from the internet — no external fonts, stylesheets, scripts or images
 - All chart data hardcoded from the actual analysis — no JS data fetching
 - `@media print` block: hides nothing, keeps colors (use `-webkit-print-color-adjust: exact`)
 - No JavaScript required — pure HTML/CSS
