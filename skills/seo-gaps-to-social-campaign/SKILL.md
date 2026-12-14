@@ -98,11 +98,11 @@ Keep these in mind when creating social content meant to target a specific keywo
 - Never invent search volume or difficulty. If SE Ranking returns null, mark it unknown rather than guessing — the credibility of the plan depends on it.
 - Relevance beats volume. A 320-volume question your brand can answer brilliantly will outperform a 50k-volume term that has nothing to do with the product.
 - Match intent to platform: informational questions → educational posts; commercial/comparison terms → proof, demos, comparisons.
-- Posts are created as drafts. They will not publish until approved/scheduled in Planable. Say this explicitly so nothing goes live unexpectedly.
+- Posts are created as drafts. They will not publish until approved/scheduled in Planable, unless the user explicitly asked for auto-publishing. Say this explicitly so nothing goes live unexpectedly.
 
 ## Edge cases & limits
 
 - **Ranking-loss detection needs an SE Ranking project** with position history. Without one, the campaign is built from competitor gap analysis (still strong, just not loss-driven).
 - **No SE Ranking Content Editor through the connector.** This skill drafts the social copy directly; it does not produce a Content-Editor optimization score. If the user needs website/blog copy scored, that step stays in the SE Ranking UI.
 - **Instagram/visual platforms require media.** Text-only drafts will flag a validation error; offer to attach a public image URL via `mediaUrls`, or note that media must be added in Planable before publishing.
-- This skill creates social drafts only — publishing happens in Planable after approval.
+- This skill creates social drafts. Publishing happens in Planable after approval, unless the user explicitly asked for auto-publishing.

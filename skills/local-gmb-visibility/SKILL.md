@@ -92,4 +92,4 @@ Keep these in mind when creating local social and Google Business Profile conten
 - **GMB analytics gap:** Planable's connector does not return performance metrics for Google Business Profile pages, so local social *results* can't be fully reported through these connectors — note this when setting up tracking.
 - **No GMB page connected:** if `list_pages` shows no `googleMyBusiness` page, you can't post to GMB via the connector — say so and use other local pages.
 - **Rank tracking is project-based and consumes plan limits** (keywords × search engines). Multi-location setups multiply quickly — confirm scope before creating many city engines, and offer cleanup (`PROJECT_deleteSearchEngine` / `PROJECT_deleteKeywords`) for throwaway test setups.
-- Posts are created as drafts; publishing happens in Planable after approval.
+- Posts are created as drafts. Publishing happens in Planable after approval, unless the user explicitly asked for auto-publishing.
