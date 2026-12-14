@@ -133,7 +133,7 @@ A typical SEO-driven engagement (ecosystem skills):
 
 ## Requirements
 
-- **Claude plan**: Pro, Max, Ultra, Team or Enterprise, with code execution turned on.
+- **Claude plan**: plugins are available on every Claude plan. Uploading the skills by hand needs Pro, Max, Ultra, Team or Enterprise, with code execution turned on.
 - **Planable plan**: the Planable connector needs a Team plan or higher. Analytics add-on required for the analytics columns in `cross-client-metrics-overview` and the Planable mode of `monthly-performance-summary` / `content-pattern-intelligence`.
 - **SE Ranking plan** (ecosystem skills only): the SE Ranking connector needs a plan that includes the Data API. Projects are required for ranking-loss detection, ongoing AI Result Tracker, and city-level rank tracking; one-off audits and AI Search snapshots work without a project. To connect it, see [Connect SE Ranking](#connect-se-ranking-ecosystem-skills).
 - **Permissions**: Skills inherit the connected user's Planable and SE Ranking permissions.

@@ -8,8 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- README: the manual setup uploads each skill in claude.ai settings, the plan list matches Anthropic's Agent Skills docs, and the drafts note covers every skill that creates posts.
-- `seo-gaps-to-social-campaign`, `ai-search-gaps-to-social-campaign`, `local-gmb-visibility`: the drafts note says posts publish on their own only when the user asked for auto-publishing.
+- README: the manual setup uploads each skill in claude.ai settings, the plan note separates installing the plugin from uploading skills by hand, and the drafts note covers every skill that creates posts.
+- `seo-gaps-to-social-campaign`, `ai-search-gaps-to-social-campaign`, `local-gmb-visibility`, `site-audit-to-social-distribution`: posts are drafts and go live only when the user asked for auto-publishing. Then the skill lists which posts publish and when, and says that approval may still be needed.
+- `seo-gaps-to-social-campaign`, `site-audit-to-social-distribution`: no longer describe their posts as scheduled.
 
 ## [2.0.8] - 2026-12-11
 
