@@ -82,9 +82,9 @@ The plugin does not include SE Ranking. The six ecosystem skills use the SE Rank
 - **Claude.ai and Claude Desktop:** open **Customize**, then **Connectors**, find SE Ranking, connect it and sign in. On Team and Enterprise plans, an Owner adds it for the organization.
 - **Claude Code:** connect it on claude.ai with the Claude account Claude Code is signed in to, then start a new session, as for Planable.
 
-### Claude.ai projects (manual)
+### Upload the skills to claude.ai by hand
 
-If you would rather not install the plugin, attach the individual `SKILL.md` files, or a zip of the `skills/` folder, to a Project, as [Anthropic's Agent Skills docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) describe. Then connect the Planable connector, and SE Ranking for the ecosystem skills, from the Claude directory.
+If you would rather not install the plugin, zip each skill folder on its own and upload it in claude.ai settings, as [Anthropic's Agent Skills docs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) describe. Then connect the Planable connector, and SE Ranking for the ecosystem skills, from the Claude directory.
 
 ## What the tools can do
 
@@ -133,11 +133,11 @@ A typical SEO-driven engagement (ecosystem skills):
 
 ## Requirements
 
-- **Claude plan**: Pro, Max, or Teams (Skills are not available on free tier).
+- **Claude plan**: plugins are available on every Claude plan. Uploading the skills by hand needs Pro, Max, Ultra, Team or Enterprise, with code execution turned on.
 - **Planable plan**: the Planable connector needs a Team plan or higher. Analytics add-on required for the analytics columns in `cross-client-metrics-overview` and the Planable mode of `monthly-performance-summary` / `content-pattern-intelligence`.
 - **SE Ranking plan** (ecosystem skills only): the SE Ranking connector needs a plan that includes the Data API. Projects are required for ranking-loss detection, ongoing AI Result Tracker, and city-level rank tracking; one-off audits and AI Search snapshots work without a project. To connect it, see [Connect SE Ranking](#connect-se-ranking-ecosystem-skills).
 - **Permissions**: Skills inherit the connected user's Planable and SE Ranking permissions.
-- **Drafts by default**: `draft-post-batch` and the ecosystem campaign skills create drafts. `draft-post-batch` schedules posts for publishing only when you explicitly ask it to; otherwise nothing publishes without explicit user action in Planable.
+- **Drafts by default**: every skill that creates posts makes drafts, and schedules them for publishing only when you explicitly ask. Otherwise nothing publishes without explicit user action in Planable.
 
 ## Links
 

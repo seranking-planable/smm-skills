@@ -102,4 +102,4 @@ Keep these in mind when creating social content meant to target a specific keywo
 - **No sentiment.** These tools don't measure how a brand is *talked about*, only whether/where it appears. If the user wants sentiment, say it's not available through the connected tools.
 - **Social is indirect.** Appearing in AI answers is heavily influenced by citable web content. This skill drives the social lever and tracks the result; it cannot publish or score website pages.
 - **Ongoing tracking needs a project.** The one-off `DATA_` AI Search calls work without a project; the AI Result Tracker (prompts over time) requires an SE Ranking project.
-- Posts are created as drafts — publishing happens in Planable after approval.
+- Posts are created as drafts and go live only if the user explicitly asked for auto-publishing. Then list which posts will publish and when, and say that a workspace with an approval workflow still needs each one approved before its date.

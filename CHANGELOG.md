@@ -4,9 +4,15 @@ All notable changes to the `planable` plugin (named `planable-smm` before 2.0.0)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.0.8] - 2026-12-11
+## [2.0.9] - 2026-12-14
 
-The Claude directory's automated review held 2.0.7 for a person's approval. This release removes the parts that review asks a person to look at.
+### Changed
+
+- README: the manual setup uploads each skill in claude.ai settings, the plan note separates installing the plugin from uploading skills by hand, and the drafts note covers every skill that creates posts.
+- `seo-gaps-to-social-campaign`, `ai-search-gaps-to-social-campaign`, `local-gmb-visibility`, `site-audit-to-social-distribution`: posts are drafts and go live only when the user asked for auto-publishing. Then the skill lists which posts publish and when, and says that approval may still be needed.
+- `seo-gaps-to-social-campaign`, `site-audit-to-social-distribution`: no longer describe their posts as scheduled.
+
+## [2.0.8] - 2026-12-11
 
 ### Removed
 

@@ -3,7 +3,7 @@ name: site-audit-to-social-distribution
 description: >
   Find weak pages, technical issues, and content gaps in SE Ranking, then coordinate the fix end-to-end
   in Planable — drafting the rewritten page copy in a Universal content page for feedback and approval,
-  and scheduling the supporting social distribution. Use this skill when the user wants to act on a
+  and drafting the supporting social posts. Use this skill when the user wants to act on a
   site/SEO audit by getting content fixed and promoted, or says things like "audit the site and help us
   fix the weak pages", "we need to rewrite these pages and approve the new copy", "coordinate a content
   refresh", "turn audit findings into an action plan with social distribution", or "which pages should we
@@ -12,7 +12,7 @@ description: >
 
 # Site audit → coordinated rewrite + social distribution
 
-Close the loop between *finding* SEO problems (SE Ranking) and *fixing and promoting* them (Planable). Planable's Universal content pages hold the rewritten page copy so it can be reviewed with comments and formally approved before anyone publishes it to the site; the social layer schedules posts that distribute the refreshed page.
+Close the loop between *finding* SEO problems (SE Ranking) and *fixing and promoting* them (Planable). Planable's Universal content pages hold the rewritten page copy so it can be reviewed with comments and formally approved before anyone publishes it to the site; the social layer drafts posts that distribute the refreshed page.
 
 ## Prerequisites
 
@@ -59,13 +59,13 @@ This gives the team a real review object:
 
 **Keep the page-copy drafts separate from the social posts** — `create_grouped_post` splits universal and non-universal pages into different sub-groups, so don't try to sync website copy and social captions in one grouped post.
 
-### 5. Schedule the social distribution layer
+### 5. Draft the social distribution layer
 For each approved page refresh, draft social posts that announce or support it — `create_post` per platform or `create_grouped_post` for synced copy across social pages (remember a grouped post shares one text, so mind the strictest platform's length). Tie them to the same campaign with a label (e.g. "content-refresh"); note labels are per-workspace, so if social lives in a different workspace than the Universal page, create the label there too. 
 
 **Scheduling — ask before creating.** Don't guess dates or leave everything undated by default. Ask how the user wants the batch dated and offer: **spread evenly** across a window (e.g. the next 7 days, one post per slot at a sensible hour), a **fixed cadence/interval** (e.g. every weekday at 10:00, laid out from a start date they give), **manual** dates per post, or **no dates yet** (undated drafts to place on the calendar later). Convert each chosen time to ISO 8601 and pass it as `scheduledAt`. Keep posts as **proposed drafts** — don't set `publishAtScheduledDate` — so nothing auto-publishes; only set it `true` if the user explicitly wants auto-publishing. Scheduled times are treated as **UTC**, so confirm the timezone or state that times are UTC.
 
 ### 6. Hand off the publish step
-The approved page copy is ready for whoever owns the website/CMS to publish — that step is manual and outside these connectors. Summarise: which pages were drafted, their review/approval state, and the social posts queued to distribute them. Offer to re-audit after changes ship to confirm the issues cleared.
+The approved page copy is ready for whoever owns the website/CMS to publish — that step is manual and outside these connectors. Summarise: which pages were drafted, their review/approval state, and the social drafts that distribute them, with their proposed dates. Offer to re-audit after changes ship to confirm the issues cleared.
 
 ## Content pointers: writing for keywords & AI visibility gaps
 
@@ -84,8 +84,8 @@ Keep these in mind when writing the page-rewrite copy and the supporting social 
 
 1. **Prioritised fix list** — page → issue → opportunity → effort.
 2. **Universal content page drafts** — the rewritten copy, in Planable, ready for comments and approval (with links).
-3. **Social distribution drafts** — scheduled posts supporting each refreshed page.
-4. **Coordination summary** — what's approved, what's awaiting review, what's queued, and what needs to be published to the site.
+3. **Social distribution drafts** — draft posts with proposed dates, supporting each refreshed page.
+4. **Coordination summary** — what's approved, what's awaiting review, which social drafts are ready, and what needs to be published to the site.
 
 ## Tips
 
@@ -98,5 +98,6 @@ Keep these in mind when writing the page-rewrite copy and the supporting social 
 - **Publishing to the website is out of scope.** These connectors review and approve the copy and handle social distribution; they do not push to a CMS. Be explicit about the handoff.
 - **Universal page and social pages may be in different workspaces.** Don't assume one workspace has both — confirm with `list_pages` and run each layer where its pages live.
 - **Pages can't be created via the connector.** If a workspace lacks a Universal content page (or the needed social pages), ask the user to add them in Planable first.
+- Posts are created as drafts and go live only if the user explicitly asked for auto-publishing. Then list which posts will publish and when, and say that a workspace with an approval workflow still needs each one approved before its date.
 - **Approvals require a configured workflow.** `approve_post` only works if the workspace has an approval workflow; if not, use comments for sign-off and note it.
 - Re-auditing to verify fixes only reflects changes once they're actually published to the live site.

@@ -1,10 +1,10 @@
 ---
 name: seo-gaps-to-social-campaign
 description: >
-  Turn SE Ranking search-opportunity insights into a ready-to-publish social campaign in Planable.
+  Turn SE Ranking search-opportunity insights into a social campaign drafted in Planable.
   Use this skill when the user wants to convert SEO research into social content — keyword gaps,
   competitor wins, ranking losses, question keywords, or new topic opportunities — and have the posts
-  drafted and scheduled in Planable. Trigger on things like "what should we post based on our SEO data",
+  drafted in Planable with proposed dates. Trigger on things like "what should we post based on our SEO data",
   "turn these keyword gaps into posts", "our competitor is ranking for X, make social content about it",
   "repurpose our ranking opportunities into a campaign", "build a social campaign from search demand", or
   "fill the calendar based on what people are searching". It fits when SE Ranking research is the
@@ -98,11 +98,11 @@ Keep these in mind when creating social content meant to target a specific keywo
 - Never invent search volume or difficulty. If SE Ranking returns null, mark it unknown rather than guessing — the credibility of the plan depends on it.
 - Relevance beats volume. A 320-volume question your brand can answer brilliantly will outperform a 50k-volume term that has nothing to do with the product.
 - Match intent to platform: informational questions → educational posts; commercial/comparison terms → proof, demos, comparisons.
-- Posts are created as drafts. They will not publish until approved/scheduled in Planable. Say this explicitly so nothing goes live unexpectedly.
+- Posts are created as drafts unless the user explicitly asked for auto-publishing. Say which, so nothing goes live unexpectedly.
 
 ## Edge cases & limits
 
 - **Ranking-loss detection needs an SE Ranking project** with position history. Without one, the campaign is built from competitor gap analysis (still strong, just not loss-driven).
 - **No SE Ranking Content Editor through the connector.** This skill drafts the social copy directly; it does not produce a Content-Editor optimization score. If the user needs website/blog copy scored, that step stays in the SE Ranking UI.
 - **Instagram/visual platforms require media.** Text-only drafts will flag a validation error; offer to attach a public image URL via `mediaUrls`, or note that media must be added in Planable before publishing.
-- This skill creates social drafts only — publishing happens in Planable after approval.
+- Posts are created as drafts and go live only if the user explicitly asked for auto-publishing. Then list which posts will publish and when, and say that a workspace with an approval workflow still needs each one approved before its date.
