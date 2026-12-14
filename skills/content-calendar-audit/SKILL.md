@@ -3,11 +3,10 @@ name: content-calendar-audit
 description: >
   Audit a Planable workspace's content calendar for a given period — surface what's
   scheduled, what's missing, what has no date, and what might have publishing issues.
-  Use this skill whenever the user asks about upcoming content, wants to review the
+  Use this skill when the user asks about upcoming content, wants to review the
   calendar, says things like "what's scheduled this week", "check the calendar for
   [client]", "what's going out next week", "any gaps in the schedule", "content audit",
   "what do we have planned", or wants a weekly/monthly content overview for a workspace.
-  Always activate for calendar review and scheduling gap analysis in Planable.
 ---
 
 # Content calendar audit
@@ -22,6 +21,10 @@ Review a Planable workspace's content schedule for a given period — what's rea
 4. Flag anything that needs action before posts go live
 
 ---
+
+## If Planable isn't connected
+
+If no Planable tools are available, or the first Planable call returns a sign-in error, stop and tell the user: "Planable isn't connected. Connect the Planable connector from the Claude directory, or reconnect it, then try again. In Claude Code, connect it on claude.ai, then start a new session."
 
 ## Step 1: Gather inputs
 
@@ -44,7 +47,7 @@ When `show_calendar` is available and the window is a calendar week or month, ca
 
 For any other window, such as the next 7 days or a custom range, and whenever `show_calendar` is not in the tool list, use the `list_posts` calls below.
 
-`list_posts` results are paginated (25 per page by default, up to `limit: 100`). When you only need a count, such as undated drafts, read `totalCount` from the first page and pass `includeText: false`. Page through with `offset: nextOffset` (while `hasMore` is true) only for the posts you will list.
+`list_posts` results are paginated (25 per page by default, up to `limit: 100`). When you only need a count, such as undated drafts, read `totalCount` from the first page and pass `includeText: false`. Page through with `offset: nextOffset`, as long as `hasMore` is true, only for the posts you will list.
 
 ```
 list_workspaces → find workspaceId

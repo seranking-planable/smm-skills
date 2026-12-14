@@ -2,12 +2,10 @@
 name: pending-approvals-roundup
 description: >
   Fetch and summarize all posts pending approval across one or more Planable workspaces.
-  Use this skill whenever the user asks about approvals, wants to know what's waiting
-  for review, says things like "what needs my approval", "show me pending posts",
-  "what's waiting for sign-off", "approval queue", "morning check-in", or
-  "what posts are stuck". Also activate when the user asks for a daily or weekly
-  content status across clients. Always use this skill for approval-related queries
-  that touch Planable.
+  Use this skill when the user asks about Planable approvals, wants to know what's waiting
+  for review, or says things like "what needs my approval", "show me pending posts",
+  "what's waiting for sign-off", "approval queue", "morning check-in on approvals", or
+  "what posts are stuck".
 ---
 
 # Pending approvals roundup
@@ -21,6 +19,10 @@ Surface all posts waiting for approval across one or more Planable workspaces, s
 3. Summarize clearly — grouped by who still has to approve, with post previews and context
 
 ---
+
+## If Planable isn't connected
+
+If no Planable tools are available, or the first Planable call returns a sign-in error, stop and tell the user: "Planable isn't connected. Connect the Planable connector from the Claude directory, or reconnect it, then try again. In Claude Code, connect it on claude.ai, then start a new session."
 
 ## Step 1: Scope the check
 
@@ -62,7 +64,7 @@ For "my approval", pass only `approvalStatus: ["PENDING_MY_APPROVAL"]`. For "wha
 | `PENDING_MY_APPROVAL` | Posts where this user is a required approver |
 | `NOT_APPROVED` | Every post that is not fully approved, including drafts nobody was asked to approve |
 | `PARTIAL_APPROVED` | Posts with some but not all required approvals |
-| `REQUESTED_BY_ME` | Posts where this user requested approval from others (can include posts approved since) |
+| `REQUESTED_BY_ME` | Posts where this user requested approval from others (can include posts approved or published since) |
 
 Results are paginated, 25 posts per page by default, and `limit: 100` needs fewer calls. While `hasMore` is true, call `list_posts` again with `offset: nextOffset` so no pending post is missed. For the stuck queue, `totalCount` also counts drafts nobody was asked to approve, so count only the posts you kept. If more than about 50 posts are waiting, show the count and the most urgent posts, and ask before listing them all. `totalCount` is absent when `approvalStatus` is only `PENDING_MY_APPROVAL`, so page until `nextOffset` is undefined before reporting that count.
 
@@ -70,7 +72,7 @@ Results are paginated, 25 posts per page by default, and `limit: 100` needs fewe
 
 ## Step 3: Organize and present results
 
-**If results exist**, group by who still has to approve, and how long since `requestedAt`. `pendingApprovers` gives each person's `userId`: call `list_workspace_members` once per workspace for their names. A `userId` it does not return belongs to someone who has left the workspace, so say that. For "what I sent" only, a post without `pendingApprovers` was approved since: list it in a separate "No longer waiting" group. For each post show:
+**If results exist**, group by who still has to approve, and how long since `requestedAt`. `pendingApprovers` gives each person's `userId`: call `list_workspace_members` once per workspace for their names. A `userId` it does not return belongs to someone who has left the workspace, so say that. For "what I sent" only, a post without `pendingApprovers` is no longer waiting: list it in a separate "No longer waiting" group. Say it was approved only when the post shows `approved: true`; if it shows `published: true` with `approved: false`, say it was published without approval. For each post show:
 
 - Workspace name
 - Platform/page name
